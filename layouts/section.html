@@ -1,0 +1,43 @@
+{{ define "main" }}
+  {{- /* A folder below a news folder (a category) shows the news list, and a
+    folder below an FAQ folder (a kind of questions) the list of its
+    questions, without a setting of their own. See news.section.html,
+    faq.section.html and _partials/news/, _partials/faq/. */}}
+  {{- $news := partial "news/root.html" . }}
+  {{- $faq := partial "faq/root.html" . }}
+  {{- if $news }}
+    {{ partial "news/list.html" (dict "page" . "root" $news) }}
+  {{- else if $faq }}
+    {{ partial "faq/list.html" (dict "page" . "root" $faq) }}
+  {{- else }}
+    {{ $article := partial "article/content.html" (dict "Page" . "HTML" (partial "render-content.html" .)) }}
+    {{ partial "page-header.html" (dict "Page" .) }}
+    <div class="page-shell container">
+      <div class="article-layout{{ if $article.Entries }} has-toc{{ end }}" data-article-layout>
+        <div class="article-main">
+          <article class="doc" data-article-body>
+            <div class="prose">
+              {{ $article.Content }}
+              {{- /* The pages and folders of this folder, in the order of their weight. */}}
+              {{ with .Pages.ByWeight }}
+              <div class="cards">
+                {{ range . }}
+                <article class="card card--link">
+                  <span class="card-head">
+                    <span class="icon icon-{{ .Params.icon | default (cond .IsSection "book" "docs") }}" aria-hidden="true"></span>
+                    <a class="card-title card-cover" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+                    {{ with .Params.badge }}<span class="badge">{{ . }}</span>{{ end }}
+                  </span>
+                  {{ with .Description | default (.Summary | plainify | htmlUnescape | truncate 90) }}<div class="card-body">{{ . }}</div>{{ end }}
+                </article>
+                {{ end }}
+              </div>
+              {{ end }}
+            </div>
+          </article>
+        </div>
+        {{ partial "article/toc.html" (dict "Page" . "Entries" $article.Entries) }}
+      </div>
+    </div>
+  {{- end }}
+{{ end }}

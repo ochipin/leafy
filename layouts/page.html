@@ -1,0 +1,29 @@
+{{ define "main" }}
+  {{- /* A page below a news folder is a news article. See _partials/news/. */}}
+  {{- $news := partial "news/root.html" . }}
+  {{- if $news }}
+    {{ partial "news/article.html" (dict "page" . "root" $news) }}
+  {{- else }}
+    {{ $article := partial "article/content.html" (dict "Page" . "HTML" (partial "render-content.html" .)) }}
+    {{ partial "page-header.html" (dict "Page" .) }}
+    <div class="page-shell container">
+      <div class="article-layout{{ if $article.Entries }} has-toc{{ end }}" data-article-layout>
+        <div class="article-main">
+          <article class="doc" data-article-body>
+            {{ partial "page-meta.html" . }}
+            <div class="prose">
+              {{ $article.Content }}
+            </div>
+            {{ partial "prev-next.html" . }}
+            {{- /* A page below an FAQ folder is a question: an ordinary page,
+              with the way back to the list. See _partials/faq/. */}}
+            {{- with partial "faq/root.html" . }}
+            <p class="faq-back"><a href="{{ .RelPermalink }}">{{ i18n "faq.back" (dict "title" .LinkTitle) }}</a></p>
+            {{- end }}
+          </article>
+        </div>
+        {{ partial "article/toc.html" (dict "Page" . "Entries" $article.Entries) }}
+      </div>
+    </div>
+  {{- end }}
+{{ end }}

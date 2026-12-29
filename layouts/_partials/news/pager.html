@@ -1,0 +1,7 @@
+{{- /*
+Returns the paginator of a news list (the folder, or one of its categories):
+every article below it, newest first, 20 to a page (/news/page/2/). Hugo keeps
+the first paginator a page asks for, so the head (title, canonical URL) and the
+list itself both ask here. Called with the folder.
+*/ -}}
+{{- return (.Paginate .RegularPagesRecursive.ByDate.Reverse 20) -}}

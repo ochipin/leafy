@@ -1,0 +1,45 @@
+{{- /*
+"Login" / "Logout" link of the header. Prints nothing unless the site turns
+the login-only edition on (params.showLogin; see login-mode.html).
+
+Which one is printed is decided when the site is built, not in the browser:
+
+  - a page of an edition that leaves out login-only pages gets "Login", a
+    link to the same page in the full edition (for example /member/…). The web
+    server asks for a login there, so the theme needs no login URL.
+  - a page of the full edition gets "Logout", a link to params.logoutURL
+    (for example /oauth2/sign_out). Only the web server knows that URL; when
+    it is empty, nothing is printed.
+
+A visitor who is logged in can still open a page of the public edition (from a
+bookmark or a search engine). data-login-check lets main.js notice that and
+move to the same page in the full edition, so "Login" is never shown to
+someone who is logged in. The 404 page has no counterpart to move to
+(data-login-stay): there the link just stays hidden for them.
+
+A page whose URL is fixed with a leading "/" (url: /about/) is written once,
+at the same place for every edition. Its counterpart is the page itself, so
+"Login" links to the full edition's home page instead, and the page is marked
+data-login-stay: moving a logged-in visitor to "the same page" would reload
+this page again and again.
+*/ -}}
+{{- $mode := partialCached "login-mode.html" . site.Language.Lang site.Role.Name -}}
+{{- if eq $mode "guest" -}}
+  {{- $check := partialCached "search-login.html" . site.Language.Lang site.Role.Name -}}
+  {{- $stay := eq .Kind "404" -}}
+  {{- $here := .RelPermalink -}}
+  {{- range first 1 (.Rotate "role") -}}
+    {{- if ne .Site.Role.Name site.Role.Name -}}
+      {{- $href := .RelPermalink -}}
+      {{- if eq $href $here -}}
+        {{- $stay = true -}}
+        {{- $href = .Site.Home.RelPermalink -}}
+      {{- end -}}
+<a class="hdr-login" href="{{ $href }}" data-login{{ with $check }} data-login-check="{{ . }}"{{ end }}{{ if $stay }} data-login-stay{{ end }}>{{ i18n "ui.login" }}</a>
+    {{- end -}}
+  {{- end -}}
+{{- else if eq $mode "full" -}}
+  {{- with site.Params.logoutURL -}}
+<a class="hdr-login" href="{{ . }}" data-logout>{{ i18n "ui.logout" }}</a>
+  {{- end -}}
+{{- end -}}

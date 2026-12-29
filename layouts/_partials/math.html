@@ -1,0 +1,17 @@
+{{- /* Render at build time with Hugo's bundled KaTeX. Invalid formulas retain
+  readable source and warn without preventing unrelated pages from building. */ -}}
+{{- .Page.Store.Set "leafy-has-math" true -}}
+{{- $result := try (transform.ToMath .Source (dict "output" "htmlAndMathml" "displayMode" .Block)) -}}
+{{- $error := partial "i18n.html" (dict "Page" .Page "Key" "leafy_math_error") -}}
+{{- if $result.Err -}}
+  {{- warnf "Leafy: unable to render formula at %s: %s" .Position $result.Err -}}
+  {{- if .Block -}}
+    <div class="math math--block math--error" role="note"><strong>{{ $error }}</strong><pre><code>{{ .Source }}</code></pre></div>
+  {{- else -}}
+    <span class="math math--inline math--error" role="note" title="{{ $error }}"><code>{{ .Source }}</code></span>
+  {{- end -}}
+{{- else if .Block -}}
+  <div class="math math--block" tabindex="0">{{ $result.Value }}</div>
+{{- else -}}
+  <span class="math math--inline">{{ $result.Value }}</span>
+{{- end -}}

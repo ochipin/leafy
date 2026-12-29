@@ -1,0 +1,174 @@
+# Leafy interface translations. Override these keys in your site i18n directory.
+leafy_main_navigation:
+  other: "メインメニュー"
+leafy_toggle_menu:
+  other: "{{ .Title }}のメニューを開閉"
+leafy_language:
+  other: "言語"
+leafy_site_policies:
+  other: "サイトの方針"
+leafy_empty_articles:
+  other: "現在、掲載している記事はありません。"
+leafy_code:
+  other: "コード"
+leafy_copy:
+  other: "コピー"
+leafy_copy_title:
+  other: "{{ .Title }}をコピー"
+leafy_code_scroll:
+  other: "{{ .Title }}。左右にスクロールしてコードを読めます。"
+leafy_copied:
+  other: "コピー済み"
+leafy_copy_success:
+  other: "コードをクリップボードにコピーしました。"
+leafy_copy_select:
+  other: "選択してコピー"
+leafy_copy_failed:
+  other: "コピーできませんでした。コードを選択して手動でコピーするか、コピーボタンを押して再試行してください。"
+leafy_page_number:
+  other: "{{ .Page }}ページ目"
+leafy_language_home:
+  other: "この言語のホームへ"
+leafy_language_only:
+  other: "現在、この言語のみ公開しています。"
+
+# Native language names for sites that omit languages.<code>.label.
+leafy_language_name_ja:
+  other: "日本語"
+leafy_language_name_en:
+  other: "English"
+
+leafy_credits_loading:
+  other: "クレジットを読み込んでいます…"
+leafy_credits_load_error:
+  other: "クレジットを読み込めませんでした。もう一度お試しください。"
+leafy_credits_retry:
+  other: "再試行"
+leafy_credits_intro:
+  other: "利用しているプロジェクトとライセンスです。原文や出典は「詳細」から確認できます。"
+leafy_credits_details:
+  other: "詳細"
+leafy_credits_purpose_theme:
+  other: "Hugo テーマ"
+leafy_credits_purpose_diagrams:
+  other: "図の表示"
+leafy_credits_purpose_math:
+  other: "数式の表示"
+leafy_credits_purpose_search:
+  other: "全文検索"
+leafy_credits_mit_other:
+  other: "MIT ほか"
+leafy_credits_version:
+  other: "バージョン"
+leafy_credits_mermaid:
+  other: "図の表示に使用しています。Mermaid 本体は MIT ライセンスで、同梱する依存ライブラリにはそれぞれのライセンスが適用されます。"
+leafy_credits_katex:
+  other: "数式のスタイルとフォントに使用しています。スタイルシートは MIT、フォントは SIL Open Font License 1.1 で提供されています。"
+leafy_credits_minisearch:
+  other: "サイト内の検索に使用しています。検索用の索引は Hugo のビルド時に生成され、ブラウザ内で検索します。"
+leafy_credits_purpose_icons:
+  other: "アイコン"
+leafy_credits_icons:
+  other: "Google の Material Symbols Rounded を加工したアイコンフォント（Notey テーマのもの）を同梱しています。Apache 2.0 ライセンスが適用されます。"
+leafy_credits_license:
+  other: "ライセンス原文"
+leafy_credits_notices:
+  other: "著作権・配布に関する表記"
+leafy_credits_source:
+  other: "ソースコード"
+leafy_credits_sources:
+  other: "バージョン・出典情報"
+leafy_credits_font_notices:
+  other: "フォントの著作権表記"
+leafy_credits_dependencies:
+  other: "依存ライブラリのライセンス・著作権表記"
+leafy_credits:
+  other: "ライセンス・クレジット"
+leafy_credits_close:
+  other: "閉じる"
+leafy_credits_theme:
+  other: "Leafy contributors による Hugo テーマです。MIT ライセンスで提供しています。"
+leafy_credits_purpose_font:
+  other: "本文フォント"
+leafy_credits_font:
+  other: "Google Fonts から取得した Noto Sans JP を同梱しています。フォントには SIL Open Font License 1.1 が適用されます。"
+
+leafy_math_error:
+  other: "数式を描画できませんでした。元の式を表示します。"
+
+leafy_diagram_error:
+  other: "図を描画できませんでした。元のテキストを表示します。"
+
+leafy_diagram_load_error:
+  other: "図のライブラリを読み込めませんでした。元のテキストを表示します。"
+
+# Text of the parts shared with HuPongo's bundled theme (search, news, FAQ,
+# timeline, alerts). The keys are nested, as in that theme.
+ui:
+  search: "検索"
+  login: "Login"
+  logout: "Logout"
+  credits: "ライセンス・クレジット"
+  search_placeholder: "サイト内を検索"
+  search_hint: "キーワードを入力してください"
+  search_empty: "一致するページが見つかりませんでした"
+  search_running: "検索中…"
+  search_failed: "検索結果を取得できませんでした。もう一度お試しください。"
+  search_missing: "検索インデックスを読み込めませんでした。ページを再読み込みしてください。"
+  search_count:
+    other: "{count} 件のページが見つかりました"
+  load_more: "さらに読み込む"
+  kbd_move: "移動"
+  kbd_open: "開く"
+  close: "閉じる"
+  menu: "メニュー"
+  on_this_page: "このページの内容"
+  breadcrumbs: "パンくずリスト"
+  home: "ホーム"
+  pager: "前後のページ"
+  prev: "前のページ"
+  next: "次のページ"
+  version: "バージョン"
+  read_more: "詳しく見る"
+  edit_page: "このページを編集"
+  reading_time:
+    other: "約 {{ .min }} 分"
+  copy: "コピー"
+  copied: "コピーしました"
+  permalink: "この見出しへのリンク"
+  zoom_image: "画像を拡大する"
+  image_viewer: "画像ビューア"
+  show_details: "詳細を見る"
+  note: "ノート"
+  tip: "ヒント"
+  warning: "注意"
+  danger: "危険"
+  important: "重要"
+  skip_to_content: "本文へスキップ"
+news:
+  new: "NEW"
+  all: "すべて"
+  categories: "カテゴリ"
+  year: "{{ .year }}年"
+  undated: "日付なし"
+  pager: "ページ送り"
+  newer: "新しい記事"
+  older: "過去の記事"
+  latest: "新着情報"
+  view_all: "「{{ .title }}」の一覧"
+  recent: "これまでの記事"
+  view_past: "過去の記事をすべて見る"
+  prev: "前の記事"
+  next: "次の記事"
+  back: "「{{ .title }}」の一覧へ戻る"
+faq:
+  kinds: "質問の種類"
+  more: "詳しく見る"
+  back: "「{{ .title }}」の一覧へ戻る"
+timeline:
+  latest: "最新"
+  show: "これまでの経過（{{ .count }} 件）を表示"
+  hide: "これまでの経過を隠す"
+error:
+  404_title: "ページが見つかりません"
+  404_description: "URL が変更または削除された可能性があります。検索から目的のページを探してください。"

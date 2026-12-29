@@ -1,0 +1,8 @@
+{{/*
+本文中に短いラベルを表示します。text の代わりに最初の位置引数で文字列を渡すこともできます。
+
+@param {string} text バッジに表示する文字。位置引数を使う場合は省略します。
+@param {string} [kind=default] 配色。default は標準、new は緑系、beta はアクセント色です。
+*/}}
+{{- $html := partial "shortcodes/blocks/badge.html" . -}}
+{{- partial "shortcodes/emit.html" (dict "shortcode" . "html" $html) -}}

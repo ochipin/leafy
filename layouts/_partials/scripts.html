@@ -1,0 +1,8 @@
+{{- /* The scripts of every page. Their text (labels, messages) is read from
+  the page, so one file serves every language. */ -}}
+{{- range slice "js/main.js" "js/search.js" "js/code-blocks.js" "js/toc.js" "js/credits.js" -}}
+  {{- with resources.Get . -}}
+    {{- $script := . | minify | fingerprint }}
+    <script src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" defer></script>
+  {{- end -}}
+{{- end -}}

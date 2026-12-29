@@ -1,0 +1,77 @@
+/* Google Material Symbols Rounded, Apache-2.0; converted for Leafy (the icon set of Notey).
+   The icomoon family/filename is a compatibility alias, not the source.
+   Sources: icons/material-symbols/manifest.json; license: THIRD_PARTY_NOTICES.md.
+   Published attribution and modification record: fonts/NOTICE.txt. */
+@font-face {
+  font-family: "icomoon";
+  src: url("{{ "fonts/icomoon.woff" | relURL }}") format("woff");
+  font-weight: normal; font-style: normal; font-display: block;
+}
+[class^="icon-"], [class*=" icon-"] {
+  font-family: "icomoon" !important;
+  font-style: normal; font-weight: normal; font-variant: normal;
+  text-transform: none; line-height: 1; speak: never;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+.icon-arrow-up:before { content: "\e932"; }
+.icon-right-arrow:before { content: "\e909"; }
+.icon-history:before { content: "\e933"; }
+.icon-bug:before { content: "\e920"; }
+.icon-save:before { content: "\e92b"; }
+.icon-cloud:before { content: "\e92c"; }
+.icon-database:before { content: "\e92d"; }
+.icon-database-search:before { content: "\e934"; }
+.icon-database-add:before { content: "\e935"; }
+.icon-database-off:before { content: "\e936"; }
+.icon-user:before, .icon-person:before, .icon-people:before { content: "\e937"; }
+.icon-user-add:before, .icon-person-add:before, .icon-people-add:before { content: "\e938"; }
+.icon-user-search:before, .icon-person-search:before, .icon-people-search:before { content: "\e939"; }
+.icon-user-edit:before, .icon-person-edit:before, .icon-people-edit:before { content: "\e93a"; }
+.icon-user-check:before, .icon-person-check:before, .icon-people-check:before { content: "\e93b"; }
+.icon-user-remove:before, .icon-person-remove:before, .icon-people-remove:before, .icon-user-delete:before, .icon-person-delete:before, .icon-people-delete:before { content: "\e93c"; }
+.icon-password:before, .icon-lock:before { content: "\e93d"; }
+.icon-group:before { content: "\e93e"; }
+.icon-group-add:before { content: "\e93f"; }
+.icon-group-remove:before, .icon-group-delete:before { content: "\e940"; }
+.icon-group-search:before { content: "\e941"; }
+.icon-deploy:before, .icon-module:before { content: "\e92e"; }
+.icon-security:before { content: "\e92f"; }
+.icon-settings:before, .icon-config:before { content: "\e930"; }
+.icon-circle:before { content: "\e931"; }
+.icon-star:before { content: "\e929"; }
+.icon-book:before { content: "\e92a"; }
+.icon-remove:before, .icon-none:before { content: "\e921"; }
+.icon-guide:before { content: "\e922"; }
+.icon-dashboard:before { content: "\e923"; }
+.icon-overview:before { content: "\e924"; }
+.icon-thumb-up:before { content: "\e925"; }
+.icon-thumb-down:before { content: "\e926"; }
+.icon-help:before { content: "\e927"; }
+.icon-home:before { content: "\e928"; }
+.icon-git:before { content: "\e91f"; }
+.icon-mail:before { content: "\e918"; }
+.icon-terminal:before { content: "\e919"; }
+.icon-date:before, .icon-calendar:before { content: "\e91a"; }
+.icon-code:before { content: "\e91b"; }
+.icon-network:before { content: "\e91c"; }
+.icon-drop-arrow:before { content: "\e915"; }
+.icon-menu:before { content: "\e914"; }
+.icon-edit:before { content: "\e910"; }
+.icon-translate:before { content: "\e911"; }
+.icon-light:before { content: "\e912"; }
+.icon-brightness:before { content: "\e913"; }
+.icon-unlink:before { content: "\e90a"; }
+.icon-arrow-left:before { content: "\e90b"; }
+.icon-arrow-right:before { content: "\e90c"; }
+.icon-link:before { content: "\e90d"; }
+.icon-docs:before { content: "\e90e"; }
+.icon-copy:before { content: "\e90f"; }
+.icon-search:before { content: "\e900"; }
+.icon-tag:before { content: "\e901"; }
+.icon-checkbox-off:before { content: "\e902"; }
+.icon-checkbox-on:before { content: "\e903"; }
+.icon-info:before { content: "\e904"; }
+.icon-tips:before { content: "\e905"; }
+.icon-danger:before { content: "\e906"; }
+.icon-close:before { content: "\e907"; }
+.icon-warning:before { content: "\e908"; }

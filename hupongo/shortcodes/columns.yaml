@@ -1,0 +1,33 @@
+schema_version: 1
+usage: |
+  {{< columns layout="wide-right" align="center" >}}
+  {{< column >}}
+  ### 準備する
+
+  必要なファイルと設定を確認します。
+
+  - 作業フォルダーを開く
+  - 内容を整理する
+  {{< /column >}}
+  {{< column >}}
+  ### 公開する
+
+  プレビューで仕上がりを確認します。
+
+  - リンクを確認する
+  - 変更を公開する
+  {{< /column >}}
+  {{< /columns >}}
+snippet: |
+  {{< columns layout="equal" align="start" >}}
+  {{< column >}}
+  ### 左の列
+
+  ここに Markdown の本文を書きます。
+  {{< /column >}}
+  {{< column >}}
+  ### 右の列
+
+  ここに Markdown の本文を書きます。
+  {{< /column >}}
+  {{< /columns >}}

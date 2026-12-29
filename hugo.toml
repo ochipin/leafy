@@ -1,0 +1,39 @@
+# Leafy's optional site parameters. Project configuration takes precedence.
+# Keep language definitions, site title, and publishing URLs in the project.
+# Empty values use the template fallbacks documented in README.md.
+[params]
+BaseColor = '#07143D'
+brand = ''
+brandSubtitle = ''
+logo = ''
+logoAlt = ''
+footerBrand = ''
+organization = ''
+description = ''
+socialImage = ''
+favicon = ''           # the theme's own icon, /favicon.png, when empty
+themeColor = ''
+# tagline = ''      # a few words added to the home page's <title>
+
+# The picture of a shared page (og:image) with its title written on it is made
+# only when the site has assets/og/base.png and the font below.
+# [params.og]
+# font = 'fonts/og.ttf'   # a TTF file in assets/
+# color = '#1b1a18'       # the title
+# accent = '#1f6fa8'      # the label
+# label = ''              # the label; the site title when empty
+# default = ''            # the picture of the site, as socialImage
+
+# The name shown for the language of a code block, when it should not be the
+# name written after ```.
+# [params.codeLabels]
+# sh = 'Shell'
+
+# "NEW" beside the articles of a news folder (layout: news).
+[params.news]
+newDays = 30    # days the label stays; 0 turns it off
+newBy = 'date'  # date, or lastmod
+
+# Hugo does not take markup settings from a theme. A site that uses math
+# written as \(...\) or $$...$$, or HTML tags in its text, sets them in its own
+# configuration: see "サイト側に必要な設定" in README.md, or exampleSite/hugo.yaml.

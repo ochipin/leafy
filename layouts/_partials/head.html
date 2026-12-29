@@ -1,0 +1,75 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js");</script>
+{{ partial "head/login-init.html" . }}
+{{ $title := site.Title }}
+{{- /* The home page may add a few words to the name of the site (params.tagline). */ -}}
+{{ if .IsHome }}{{ with site.Params.tagline }}{{ $title = printf "%s | %s" site.Title . }}{{ end }}{{ end }}
+{{ if not .IsHome }}{{ $title = printf "%s | %s" .Title site.Title }}{{ end }}
+{{ $metadata := partial "site/metadata.html" . }}
+{{ with $metadata.Title }}{{ $title = . }}{{ end }}
+{{- /* A news list is paged (/news/page/2/): each page has its own address. */ -}}
+{{ $url := .Permalink }}
+{{ $pager := false }}
+{{ if and .IsSection (partial "news/root.html" .) }}
+  {{ $pager = partial "news/pager.html" . }}
+  {{ if gt $pager.PageNumber 1 }}
+    {{ $url = $pager.URL | absURL }}
+    {{ $title = printf "%s — %s" $title (i18n "leafy_page_number" (dict "Page" $pager.PageNumber)) }}
+  {{ end }}
+{{ end }}
+{{ $pageLinks := partial "page-links.html" . }}
+{{ $palette := partialCached "theme/palette.html" site.Params.basecolor site.Params.basecolor }}
+<title>{{ $title }}</title>
+{{ $description := .Params.meta_description | default .Description | default site.Params.description | default site.Title }}
+<meta name="description" content="{{ $description | plainify }}">
+<meta name="theme-color" content="{{ site.Params.themeColor | default (index $palette "base-color") }}">
+{{ with .Params.canonicalURL }}{{ $url = partialCached "site-url.html" . . site.BaseURL | absURL }}{{ end }}
+<link rel="canonical" href="{{ $url }}">
+{{ if and (not (and $pager (gt $pager.PageNumber 1))) (gt (len $pageLinks.Translations) 1) }}
+  {{ range $pageLinks.Translations }}<link rel="alternate" hreflang="{{ .Locale }}" href="{{ .URL }}">{{ end }}
+{{ end }}
+{{ with $pager }}
+  {{ with .Prev }}<link rel="prev" href="{{ .URL | absURL }}">{{ end }}
+  {{ with .Next }}<link rel="next" href="{{ .URL | absURL }}">{{ end }}
+{{ end }}
+{{ with .OutputFormats.Get "RSS" }}
+  <link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}" title="{{ site.Title }}">
+{{ end }}
+{{- /* The icon of the theme (static/favicon.png) unless the site names its own. */ -}}
+{{ with site.Params.favicon | default "/favicon.png" }}
+  <link rel="icon" href="{{ partialCached "site-url.html" . . site.BaseURL }}">
+{{ end }}
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $description | plainify }}">
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+<meta property="og:url" content="{{ $url }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:locale" content="{{ replace site.Language.Locale "-" "_" }}">
+{{- /* With a picture, the card of a shared link shows it large. */ -}}
+{{ with partial "social-image.html" . }}
+  <meta property="og:image" content="{{ . }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ . }}">
+{{ end }}
+<meta name="twitter:title" content="{{ $title }}">
+<meta name="twitter:description" content="{{ $description | plainify }}">
+{{ if or (eq .Kind "404") .Draft .Params.private }}<meta name="robots" content="noindex">{{ end }}
+{{ hugo.Generator }}
+{{ partialCached "fonts.html" . site.BaseURL }}
+{{- /* One stylesheet. Only the icon font's address needs the template. */ -}}
+{{ $styles := slice }}
+{{ range $name := slice "main" "icons" "navigation" "content" "code-blocks" "landing" "news" "faq" "timeline" "search" "toc" "credits" }}
+  {{ with resources.Get (printf "css/%s.css" $name) }}
+    {{ $style := . }}
+    {{ if eq $name "icons" }}{{ $style = . | resources.ExecuteAsTemplate "css/gen/icons.css" $ }}{{ end }}
+    {{ $styles = $styles | append $style }}
+  {{ end }}
+{{ end }}
+{{ with $styles | resources.Concat "css/site.css" }}
+  {{ $style := . | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
+{{ end }}
+{{ partialCached "theme/palette-styles.html" . site.Params.basecolor site.BaseURL }}
+
+{{ partial "rendering-head.html" . }}

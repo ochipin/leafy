@@ -1,0 +1,29 @@
+{{- /* Resolve authored page links in the current language. Keep unknown paths
+  (including static assets) intact. A language prefix is removed only when it
+  names the current language and the remaining path identifies a real page.
+  This keeps /ja/guides/ usable when Japanese moves to the site root. */ -}}
+{{- /* Two call styles: a plain reference, or (dict "page" . "href" "/path/")
+  as used by the shortcode partials. The page is not needed: links are looked
+  up in the site that is being rendered (language and role). */ -}}
+{{- $reference := . -}}
+{{- if reflect.IsMap . }}{{ $reference = index . "href" }}{{ end -}}
+{{- $reference = printf "%v" ($reference | default "") -}}
+{{- $result := partialCached "site-url.html" $reference $reference site.BaseURL -}}
+{{- if and (strings.HasPrefix $reference "/") (not (strings.HasPrefix $reference "//")) -}}
+  {{- $parsed := urls.Parse $result -}}
+  {{- $path := strings.TrimSuffix "/" $parsed.Path -}}
+  {{- $base := strings.TrimSuffix "/" (urls.Parse site.BaseURL).Path -}}
+  {{- $contentPath := strings.TrimPrefix $base $path -}}
+  {{- $model := partialCached "links/model.html" site site.Language.Lang site.BaseURL -}}
+  {{- $target := index $model.urls $path | default (index $model.paths $contentPath) -}}
+  {{- $languagePrefix := printf "/%s" site.Language.Lang -}}
+  {{- if and (not $target) (or (eq $contentPath $languagePrefix) (strings.HasPrefix $contentPath (printf "%s/" $languagePrefix))) -}}
+    {{- $unprefixed := strings.TrimPrefix $languagePrefix $contentPath -}}
+    {{- $target = index $model.urls (printf "%s%s" $base $unprefixed) | default (index $model.paths $unprefixed) -}}
+  {{- end -}}
+  {{- with $target -}}
+    {{- $suffix := replaceRE `^[^?#]*` "" $reference -}}
+    {{- $result = printf "%s%s" .RelPermalink $suffix -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+{{ $links := partial "page-links.html" . }}
+<html lang="{{ $links.Locale }}" dir="{{ site.Language.Direction | default "ltr" }}">
+  <head>
+    {{ partial "head.html" . }}
+    {{ block "head" . }}{{ end }}
+  </head>
+  {{- /* "landing": a page with "layout: landing" (layouts/landing.html) uses
+    the whole width, as the home page does. */}}
+  <body class="{{ .Kind }}{{ if or .IsHome (eq .Layout "landing") }} landing{{ end }}">
+    <a class="skip-link" href="#main-content">{{ i18n "ui.skip_to_content" }}</a>
+    {{ partial "header.html" . }}
+    <main id="main-content" tabindex="-1">
+      {{ block "main" . }}{{ end }}
+    </main>
+    {{ partial "footer.html" . }}
+    {{ partial "search.html" . }}
+    {{ partialCached "credits.html" . .Language.Name site.BaseURL }}
+    {{ partial "lightbox.html" . }}
+    {{ partialCached "scripts.html" . site.BaseURL }}
+    {{ partial "rendering-scripts.html" . }}
+  </body>
+</html>

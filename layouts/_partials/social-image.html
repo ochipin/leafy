@@ -1,0 +1,69 @@
+{{- /*
+The picture shown when the address of a page is shared (og:image). Chosen in
+this order, the same as in the Notey theme:
+
+  1. params.image of the page: a file of the page's own folder, a path of the
+     site, or a URL;
+  2. a file named cover, og or thumbnail (png, jpg, jpeg, webp) in the page's
+     own folder;
+  3. a picture with the title of the page written on it. Made only when the
+     site has both assets/og/base.png and the font (assets/fonts/og.ttf, or
+     the file named by params.og.font);
+  4. the picture of the site: params.socialImage, or params.og.default.
+
+params.image may refer to an exact resource in the current page bundle. Keep
+Hugo's published resource URL and any authored query/fragment; treating the
+name as a glob can select a different image. The picture of the site remains
+relative to the site, even when a bundle has a file with the same name.
+*/ -}}
+{{- $result := "" -}}
+{{- with .Params.image -}}
+  {{- $reference := string . -}}
+  {{- $result = partialCached "site-url.html" $reference $reference site.BaseURL | absURL -}}
+  {{- $hasScheme := gt (len (findRE `^[a-zA-Z][a-zA-Z0-9+.-]*:` $reference)) 0 -}}
+  {{- if and (not $hasScheme) (not (strings.HasPrefix $reference "/")) -}}
+    {{- $url := urls.Parse $reference -}}
+    {{- with $url.Path -}}
+      {{- with $.Resources.Get . -}}
+        {{- $suffix := replaceRE `^[^?#]*` "" $reference -}}
+        {{- $result = printf "%s%s" .Permalink $suffix -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if not $result -}}
+  {{- with .Resources.GetMatch "{cover,og,thumbnail}.{png,jpg,jpeg,webp}" -}}
+    {{- $result = .Permalink -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $og := site.Params.og | default dict -}}
+{{- if and (not $result) (in (slice "home" "section" "page" "taxonomy" "term") .Kind) -}}
+  {{- $base := resources.Get "og/base.png" -}}
+  {{- $font := resources.Get ($og.font | default "fonts/og.ttf") -}}
+  {{- if and $base $font -}}
+    {{- $title := site.Title -}}
+    {{- if not .IsHome }}{{ $title = .Title | default site.Title }}{{ end -}}
+    {{- $picture := $base.Filter (images.Text $title (dict
+        "font" $font "size" 68 "x" 84 "y" 210 "color" ($og.color | default "#1b1a18")
+        "linespacing" 22)) -}}
+    {{- $picture = $picture.Filter (images.Text ($og.label | default site.Title) (dict
+        "font" $font "size" 30 "x" 84 "y" 470 "color" ($og.accent | default "#1f6fa8"))) -}}
+    {{- /* One name of the same length for every page, whatever its address,
+      depth or language. An edition that is not the default one (Hugo roles,
+      for example /member/) keeps its pictures in its own directory: the title
+      of a page for logged-in readers must not be published outside it. */ -}}
+    {{- $directory := "og" -}}
+    {{- if not site.Role.IsDefault }}{{ $directory = printf "%s/og" site.Role.Name }}{{ end -}}
+    {{- $name := printf "%s/%.32s.png" $directory (crypto.SHA256 .Permalink) -}}
+    {{- $result = ($picture | resources.Copy $name).Permalink -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if not $result -}}
+  {{- with site.Params.socialImage | default $og.default -}}
+    {{- $result = partialCached "site-url.html" . . site.BaseURL | absURL -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

@@ -1,0 +1,72 @@
+{{- /* The header: the site name, the main menu (folders at the top of the
+  site with their mega menus, then the links of menus.main) and the tools
+  (search, version, language, Login / Logout). */ -}}
+{{ $links := partialCached "page-links.html" . .RelPermalink site.BaseURL }}
+{{ $navigation := partialCached "navigation/model.html" (dict "Language" $links.Language) $links.Language site.BaseURL }}
+{{ $currentNavigation := partial "navigation/current.html" (dict "Page" . "Model" $navigation) }}
+{{ $roots := index $navigation.children "" | default slice }}
+{{ $menu := site.Menus.main | default slice }}
+{{ $hasNavigation := or (gt (len $roots) 0) (gt (len $menu) 0) }}
+{{ $brand := site.Params.brand | default site.Title }}
+{{ $navigationLabel := i18n "leafy_main_navigation" }}
+{{ $menuLabel := i18n "ui.menu" }}
+{{ $homeLabel := i18n "ui.home" }}
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand{{ if not site.Params.logo }} brand-no-logo{{ end }}" href="{{ $links.HomeURL }}" aria-label="{{ $brand }} {{ $homeLabel }}">
+      {{ with site.Params.logo }}
+        <img class="brand-logo" src="{{ partialCached "site-url.html" . . site.BaseURL }}" alt="{{ site.Params.logoAlt | default $brand }}" width="72" height="42">
+      {{ end }}
+      <span class="brand-text"><span class="brand-name" title="{{ $brand }}">{{ $brand }}</span>{{ with site.Params.brandSubtitle }}<span class="brand-subtitle">{{ . }}</span>{{ end }}</span>
+    </a>
+    {{ if $hasNavigation }}
+    <nav class="site-nav" id="site-navigation" aria-label="{{ $navigationLabel }}">
+      <ul>
+        {{ range $roots }}
+          {{ $panel := index $navigation.panels .id }}
+          <li class="nav-item">
+            {{ if $panel }}
+              <a class="nav-parent-link{{ if in $currentNavigation .id }} is-current{{ end }}" href="{{ .url }}"{{ if .page.Eq $ }} aria-current="page"{{ end }}>{{ .name }}</a>
+              <details class="nav-dropdown" name="main-navigation">
+                <summary aria-label="{{ i18n "leafy_toggle_menu" (dict "Title" .name) }}" aria-controls="{{ $panel.id }}"{{ if in $currentNavigation .id }} class="is-current"{{ end }}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                {{ partial "navigation/mega-menu.html" (dict "Page" $ "Model" $navigation "Entry" . "Panel" $panel) }}
+              </details>
+            {{ else }}
+              <a href="{{ .url }}"{{ if .page.Eq $ }} aria-current="page"{{ else if in $currentNavigation .id }} class="is-current"{{ end }}>{{ .name }}</a>
+            {{ end }}
+          </li>
+        {{ end }}
+        {{- /* Links added in the site configuration (menus.main), after the folders. */ -}}
+        {{ range $menu }}
+          {{ $href := partial "page-url.html" (dict "page" $ "href" .URL) }}
+          {{ with .Page }}{{ $href = .RelPermalink }}{{ end }}
+          {{ $current := $.IsMenuCurrent .Menu . }}
+          {{ $external := or (strings.HasPrefix $href "https://") (strings.HasPrefix $href "http://") (strings.HasPrefix $href "//") }}
+          {{- /* An entry with an identifier can be named in i18n/<language>.yaml. */ -}}
+          {{ $label := .Name }}
+          {{ with .Identifier }}{{ with T . }}{{ $label = . }}{{ end }}{{ end }}
+          <li class="nav-item nav-item--link"><a href="{{ $href }}"{{ if $current }} aria-current="page"{{ end }}{{ if $external }} target="_blank" rel="noopener"{{ end }}>{{ $label }}{{ if $external }}<span class="icon icon-link external-mark" aria-hidden="true"></span>{{ end }}</a></li>
+        {{ end }}
+      </ul>
+      {{- /* On a narrow screen the versions are listed here: the header keeps its room for the site name. */ -}}
+      {{ if ne site.Params.showVersion false }}{{ with site.Params.versions }}
+      <div class="nav-versions">
+        <p class="nav-versions-title"><span class="icon icon-tag" aria-hidden="true"></span>{{ i18n "ui.version" }}</p>
+        <ul>
+          {{ range . }}
+          <li><a href="{{ partial "page-url.html" (dict "page" $ "href" .url) }}"{{ if .current }} aria-current="true"{{ end }}>{{ .name }}{{ with .label }} <span class="picker-note">{{ . }}</span>{{ end }}</a></li>
+          {{ end }}
+        </ul>
+      </div>
+      {{ end }}{{ end }}
+    </nav>
+    {{ end }}
+    <div class="header-actions">
+      {{ partial "search-button.html" . }}
+      {{ with partial "version-switch.html" . }}<div class="hdr-version{{ if $hasNavigation }} hdr-version--in-menu{{ end }}">{{ . }}</div>{{ end }}
+      {{ partial "language-switcher.html" (dict "Page" . "Links" $links) }}
+      {{ partial "login-link.html" . }}
+      {{ if $hasNavigation }}<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation"><span class="menu-toggle-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h18M3 12h18M3 18h18"/></svg></span><span class="menu-toggle-label">{{ $menuLabel }}</span></button>{{ end }}
+    </div>
+  </div>
+</header>

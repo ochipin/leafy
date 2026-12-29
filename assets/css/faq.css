@@ -1,0 +1,25 @@
+/* FAQ (layout: faq): the list of questions of a folder. Every page below the
+   folder is one question. The list shows the question, the short answer (the
+   text above <!--more-->) and, when the page has more, a link to it. The
+   answers stay open: an FAQ is searched with Ctrl+F. See _partials/faq/. */
+.faq-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; }
+.faq > .faq-kinds:first-child { margin-top: 0; }
+.faq-kind { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 5px 14px; border: 1px solid var(--border-strong); border-radius: 30px; background: var(--surface); color: var(--ink); font-size: var(--step--1); font-weight: 600; }
+.faq-kind:hover { background: var(--accent-wash); border-color: var(--accent-line); color: var(--accent-ink); text-decoration: none; }
+.faq-count { color: var(--ink-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.faq-group { margin-top: 36px; }
+.faq > .faq-group:first-child { margin-top: 0; }
+.prose .faq-kind-title, .faq-kind-title { margin: 0 0 12px; padding: 0 0 0 12px; border: 0; border-left: 3px solid var(--accent); font-size: var(--step-2); }
+.faq-kind-title a { color: inherit; }
+.faq-kind-title a:hover { color: var(--accent-ink); text-decoration: none; }
+.faq-items { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.faq-item { padding: 18px 20px 19px; }
+.faq-item + .faq-item { border-top: 1px solid var(--border); }
+.prose .faq-q, .faq-q { display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: var(--step-1); font-weight: 700; line-height: 1.6; }
+.faq-mark { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; margin-top: 1px; border: 1px solid var(--accent-line); border-radius: 50%; background: var(--accent-wash); color: var(--accent-ink); font-family: var(--font-mono); font-size: 13px; font-weight: 700; line-height: 1; }
+.faq-q-text { min-width: 0; overflow-wrap: anywhere; }
+.faq-a, .faq-a.prose { margin: 8px 0 0 38px; color: var(--ink-soft); font-size: 15px; line-height: 1.95; }
+.faq-a > :first-child { margin-top: 0; }
+.faq-a > :last-child { margin-bottom: 0; }
+.faq-more { margin: 10px 0 0 38px; font-size: var(--step--1); font-weight: 700; }
+.faq-more a { display: inline-flex; align-items: center; gap: 5px; color: var(--accent-ink); }

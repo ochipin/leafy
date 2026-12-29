@@ -1,0 +1,31 @@
+{{- /* Folders at the top of the site are in the main menu without a setting;
+  "navigation.main: false" takes one out. Any other page is added with
+  "navigation.main: true" (or a map of settings). Descendants follow their
+  root unless they are taken out themselves. */ -}}
+{{- $navigation := .Params.navigation | default dict -}}
+{{- $registered := isset $navigation "main" -}}
+{{- $enabled := true -}}
+{{- $settings := dict -}}
+{{- if $registered -}}
+  {{- if reflect.IsMap $navigation.main -}}
+    {{- $settings = $navigation.main -}}
+  {{- else if eq (printf "%T" $navigation.main) "bool" -}}
+    {{- $enabled = $navigation.main -}}
+  {{- else -}}
+    {{- errorf "navigation.main on %s must be true, false, or a map" .Path -}}
+    {{- $enabled = false -}}
+  {{- end -}}
+{{- end -}}
+{{- $root := $registered -}}
+{{- if and (not $registered) .IsSection .Parent -}}
+  {{- if .Parent.IsHome }}{{ $root = true }}{{ end -}}
+{{- end -}}
+{{- $expand := true -}}
+{{- if isset $settings "expand" -}}
+  {{- if eq (printf "%T" $settings.expand) "bool" -}}
+    {{- $expand = $settings.expand -}}
+  {{- else -}}
+    {{- errorf "navigation.main.expand on %s must be true or false" .Path -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "registered" $registered "root" $root "enabled" $enabled "expand" $expand "values" $settings) -}}

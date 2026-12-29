@@ -1,0 +1,176 @@
+# Leafy interface translations. Override these keys in your site i18n directory.
+leafy_main_navigation:
+  other: "Main navigation"
+leafy_toggle_menu:
+  other: "Toggle {{ .Title }} menu"
+leafy_language:
+  other: "Language"
+leafy_site_policies:
+  other: "Site policies"
+leafy_empty_articles:
+  other: "There are currently no articles."
+leafy_code:
+  other: "Code"
+leafy_copy:
+  other: "Copy"
+leafy_copy_title:
+  other: "Copy {{ .Title }}"
+leafy_code_scroll:
+  other: "{{ .Title }}. Scroll horizontally to read the code."
+leafy_copied:
+  other: "Copied"
+leafy_copy_success:
+  other: "Code copied to clipboard."
+leafy_copy_select:
+  other: "Select and copy"
+leafy_copy_failed:
+  other: "Copy failed. Select the code and copy it manually, or press the copy button to try again."
+leafy_page_number:
+  other: "Page {{ .Page }}"
+leafy_language_home:
+  other: "Language home page"
+leafy_language_only:
+  other: "Only this language is available."
+
+# Native language names for sites that omit languages.<code>.label.
+leafy_language_name_ja:
+  other: "日本語"
+leafy_language_name_en:
+  other: "English"
+
+leafy_credits_loading:
+  other: "Loading credits…"
+leafy_credits_load_error:
+  other: "Credits could not be loaded. Please try again."
+leafy_credits_retry:
+  other: "Try again"
+leafy_credits_intro:
+  other: "Projects and licenses used by Leafy. Open details for license texts and sources."
+leafy_credits_details:
+  other: "Details"
+leafy_credits_purpose_theme:
+  other: "Hugo theme"
+leafy_credits_purpose_diagrams:
+  other: "Diagrams"
+leafy_credits_purpose_math:
+  other: "Math"
+leafy_credits_purpose_search:
+  other: "Full-text search"
+leafy_credits_mit_other:
+  other: "MIT + others"
+leafy_credits_version:
+  other: "Version"
+leafy_credits_mermaid:
+  other: "Diagram rendering. Mermaid itself is MIT-licensed; its bundled dependencies retain their own licenses."
+leafy_credits_katex:
+  other: "Math styles and fonts. The stylesheet is MIT-licensed, and the fonts use the SIL Open Font License 1.1."
+leafy_credits_minisearch:
+  other: "Site search. Hugo generates the search index at build time, and searching runs in the browser."
+leafy_credits_purpose_icons:
+  other: "Icons"
+leafy_credits_icons:
+  other: "Material Symbols Rounded by Google, adapted into an icon font (the one of the Notey theme). Licensed under Apache 2.0."
+leafy_credits_license:
+  other: "License text"
+leafy_credits_notices:
+  other: "Notices"
+leafy_credits_source:
+  other: "Source code"
+leafy_credits_sources:
+  other: "Versions and sources"
+leafy_credits_font_notices:
+  other: "Font notices"
+leafy_credits_dependencies:
+  other: "Dependency licenses and notices"
+leafy_credits:
+  other: "Licenses & credits"
+leafy_credits_close:
+  other: "Close"
+leafy_credits_theme:
+  other: "Hugo theme by the Leafy contributors. Licensed under MIT."
+leafy_credits_purpose_font:
+  other: "Text font"
+leafy_credits_font:
+  other: "Noto Sans JP from Google Fonts is bundled locally under the SIL Open Font License 1.1."
+
+leafy_math_error:
+  other: "This formula could not be rendered. Its source is shown below."
+
+leafy_diagram_error:
+  other: "This diagram could not be rendered. Its source is shown below."
+
+leafy_diagram_load_error:
+  other: "The diagram library could not be loaded. Its source is shown below."
+
+# Text of the parts shared with HuPongo's bundled theme (search, news, FAQ,
+# timeline, alerts). The keys are nested, as in that theme.
+ui:
+  search: "Search"
+  login: "Login"
+  logout: "Logout"
+  credits: "Licenses & credits"
+  search_placeholder: "Search this site"
+  search_hint: "Type a keyword to start"
+  search_empty: "No results found"
+  search_running: "Searching…"
+  search_failed: "Could not load search results. Please try again."
+  search_missing: "Could not load the search index. Please reload the page."
+  search_count:
+    one: "{count} page found"
+    other: "{count} pages found"
+  load_more: "Load more"
+  kbd_move: "to navigate"
+  kbd_open: "to open"
+  close: "Close"
+  menu: "Menu"
+  on_this_page: "On this page"
+  breadcrumbs: "Breadcrumbs"
+  home: "Home"
+  pager: "Page navigation"
+  prev: "Previous"
+  next: "Next"
+  version: "Version"
+  read_more: "Read more"
+  edit_page: "Edit this page"
+  reading_time:
+    one: "{{ .min }} min read"
+    other: "{{ .min }} min read"
+  copy: "Copy"
+  copied: "Copied"
+  permalink: "Link to this heading"
+  zoom_image: "Zoom image"
+  image_viewer: "Image viewer"
+  show_details: "Show details"
+  note: "Note"
+  tip: "Tip"
+  warning: "Warning"
+  danger: "Danger"
+  important: "Important"
+  skip_to_content: "Skip to content"
+news:
+  new: "NEW"
+  all: "All"
+  categories: "Categories"
+  year: "{{ .year }}"
+  undated: "No date"
+  pager: "Pages"
+  newer: "Newer"
+  older: "Older"
+  latest: "What's new"
+  view_all: "See all in {{ .title }}"
+  recent: "Earlier articles"
+  view_past: "See all earlier articles"
+  prev: "Previous article"
+  next: "Next article"
+  back: "Back to {{ .title }}"
+faq:
+  kinds: "Kinds of questions"
+  more: "Read more"
+  back: "Back to {{ .title }}"
+timeline:
+  latest: "Latest"
+  show: "Show earlier updates ({{ .count }})"
+  hide: "Hide earlier updates"
+error:
+  404_title: "Page not found"
+  404_description: "The page may have moved or been removed. Try searching for it."

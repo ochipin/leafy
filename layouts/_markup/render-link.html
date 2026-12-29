@@ -1,0 +1,24 @@
+{{- $dest := .Destination -}}
+{{- $scheme := gt (len (findRE `^[a-zA-Z][a-zA-Z0-9+.-]*:` $dest)) 0 -}}
+{{- $ext := or (strings.HasPrefix $dest "http://") (strings.HasPrefix $dest "https://") -}}
+{{- $same := and $ext (eq (lower (urls.Parse $dest).Host) (lower (urls.Parse site.BaseURL).Host)) -}}
+{{- if or $scheme (and (strings.HasPrefix $dest "/") (not (strings.HasPrefix $dest "//"))) -}}
+  {{- /* A path from the site root is looked up as a page of this language. */ -}}
+  {{- $dest = partialCached "page-url.html" $dest $dest site.Language.Lang site.BaseURL -}}
+{{- else if not (or (eq $dest "") (strings.HasPrefix $dest "/") (strings.HasPrefix $dest "#") (strings.HasPrefix $dest "?")) -}}
+  {{- /* A relative destination (../other/, file.pdf) is relative to the page
+    it was written on. Printed as written, it breaks wherever the same text is
+    shown on another page (a summary on the home page, an FAQ list): the
+    browser resolves it from that page instead. Resolve it from the page's own
+    URL and print a path from the site root. */ -}}
+  {{- with .Page.RelPermalink -}}
+    {{- $from := urls.Parse . -}}
+    {{- with try (urls.Parse $dest) -}}
+      {{- if and (not .Err) (not .Value.Scheme) -}}
+        {{- $dest = ($from.ResolveReference .Value).String -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<a href="{{ $dest }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if and $ext (not $same) }} target="_blank" rel="noopener noreferrer" class="ext-link"{{ end }}>{{ .Text }}{{ if and $ext (not $same) }}<span class="icon icon-link ext-mark" aria-hidden="true"></span>{{ end }}</a>
+{{- /* Preserve whitespace around inline Markdown links. */ -}}

@@ -1,0 +1,45 @@
+{{- /*
+  Resolve a URL from site configuration or front matter against baseURL.
+  Unlike relURL, a leading slash means the root of this site, including a
+  deployment subdirectory. Hugo-generated URLs already containing that
+  subdirectory are preserved. Schemes, protocol-relative URLs, fragments,
+  and query-only references pass through without alteration.
+*/ -}}
+{{- $url := printf "%v" (. | default "") -}}
+{{- $result := $url -}}
+{{- /*
+  Large files kept outside the site (params.storage): authored paths start with
+  params.storage.prefix (default /storage) and carry no host name. When the files
+  are served from another origin, params.storage.base (usually set per environment
+  with HUGO_PARAMS_STORAGE_BASE) is put in front. With an empty base the path is
+  resolved like any other site path, so the files can live next to the site.
+*/ -}}
+{{- $storage := site.Params.storage | default dict -}}
+{{- $storagePrefix := strings.TrimSuffix "/" (printf "%s" (index $storage "prefix" | default "/storage")) -}}
+{{- $storageBase := strings.TrimSuffix "/" (printf "%s" (index $storage "base" | default "")) -}}
+{{- $stored := and $storageBase $storagePrefix (strings.HasPrefix $url (printf "%s/" $storagePrefix)) -}}
+{{- $hasScheme := gt (len (findRE `^[a-zA-Z][a-zA-Z0-9+.-]*:` $url)) 0 -}}
+{{- if $stored -}}
+  {{- $result = printf "%s%s" $storageBase $url -}}
+{{- else if and $url (not $hasScheme) (not (strings.HasPrefix $url "//")) (not (strings.HasPrefix $url "#")) (not (strings.HasPrefix $url "?")) -}}
+  {{- if strings.HasPrefix $url "/" -}}
+    {{- $basePath := strings.TrimSuffix "/" (urls.Parse site.BaseURL).Path -}}
+    {{- $alreadyPrefixed := or
+      (eq $url $basePath)
+      (strings.HasPrefix $url (printf "%s/" $basePath))
+      (strings.HasPrefix $url (printf "%s?" $basePath))
+      (strings.HasPrefix $url (printf "%s#" $basePath))
+    -}}
+    {{- if not $alreadyPrefixed -}}
+      {{- $result = printf "%s%s" $basePath $url -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $result = urls.RelURL $url -}}
+  {{- end -}}
+{{- end -}}
+{{- /* Go's HTML URL filter requires the explicitly supported tel scheme to
+  be marked as a URL. Other unrecognized schemes remain subject to filtering. */ -}}
+{{- if strings.HasPrefix (strings.ToLower $result) "tel:" -}}
+  {{- $result = $result | safeURL -}}
+{{- end -}}
+{{- return $result -}}

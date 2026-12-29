@@ -1,0 +1,81 @@
+/* Header tools (search button, version picker, Login / Logout) and the
+   search dialog. The index is built by Hugo and searched in the browser. */
+.search-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 12px; border: 1px solid var(--border); border-radius: 30px; background: var(--surface); color: var(--ink-muted); font-size: 12px; line-height: 1; white-space: nowrap; cursor: pointer; }
+.search-btn:hover { border-color: var(--accent-line); color: var(--link); }
+.search-btn .icon { font-size: 15px; }
+.search-kbd { margin-left: 2px; }
+.picker { position: relative; flex: none; }
+.picker-btn, .hdr-login { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 30px; background: var(--surface); color: var(--ink-soft); font-size: 12px; line-height: 1; white-space: nowrap; cursor: pointer; }
+.picker-btn:hover, .hdr-login:hover { border-color: var(--accent-line); color: var(--link); text-decoration: none; }
+.picker-btn > span:not(.icon) { min-width: 0; max-width: 8rem; overflow: hidden; text-overflow: ellipsis; line-height: 1.5; }
+.picker-btn .icon-drop-arrow { font-size: .6em; }
+.picker-menu { position: absolute; right: 0; top: calc(100% + 10px); z-index: 60; min-width: 180px; max-width: min(290px, calc(100vw - 32px)); margin: 0; padding: 6px; list-style: none; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); box-shadow: 0 10px 30px rgb(0 0 0 / .12); }
+.picker-menu a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 4px; color: var(--ink); font-size: 13px; }
+.picker-menu a:hover { background: var(--wash); text-decoration: none; }
+.picker-menu a[aria-current] { background: var(--accent-soft); color: var(--link); font-weight: 700; }
+.picker-note { color: var(--ink-muted); font-size: 11px; font-weight: 400; }
+/* The same versions inside the menu of the header, for narrow screens. */
+.nav-versions { display: none; }
+.nav-versions-title { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; color: var(--ink-muted); font-size: 12px; font-weight: 700; }
+.site-nav .nav-versions ul { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav-versions a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1px solid var(--border); border-radius: 30px; background: var(--surface); color: var(--ink); font-size: 13px; }
+.nav-versions a:hover { border-color: var(--accent-line); color: var(--link); text-decoration: none; }
+.nav-versions a[aria-current] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--link); font-weight: 700; }
+/* Hidden while the page asks the web server whether the reader is logged in
+   (head/login-init.html), so "Login" is not shown to someone who is. */
+html[data-login="check"] .hdr-login { visibility: hidden; }
+
+.sdlg { width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: transparent; }
+.sdlg::backdrop { background: rgb(11 21 54 / .5); backdrop-filter: blur(3px); }
+.sdlg-box { display: flex; flex-direction: column; width: min(42rem, 92vw); max-height: min(70vh, 40rem); max-height: min(70dvh, 40rem); margin: min(9vh, 5rem) auto 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow-lg); overflow: hidden; }
+.sdlg-head { display: flex; align-items: center; flex-shrink: 0; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.sdlg-head .icon { color: var(--ink-muted); }
+.sdlg-input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--step-1); outline: none; }
+.sdlg-input::-webkit-search-cancel-button { display: none; }
+.sdlg-close { padding: 4px; border: 0; background: transparent; cursor: pointer; }
+.sdlg-summary { flex-shrink: 0; margin: 0; padding: 10px 20px; border-bottom: 1px solid var(--border); color: var(--ink-soft); font-size: var(--step--1); font-weight: 600; }
+.sdlg-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; }
+.sdlg-status { margin: 0; padding: 20px 12px; color: var(--ink-muted); font-size: var(--step--1); text-align: center; }
+.sdlg-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.sdlg-result { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.sdlg-hit, .sdlg-subhit { display: block; min-width: 0; padding: 10px 12px; border-radius: var(--radius-sm); color: var(--ink); overflow-wrap: anywhere; }
+.sdlg-hit:hover, .sdlg-hit.is-active, .sdlg-subhit:hover, .sdlg-subhit.is-active { background: var(--accent-wash); text-decoration: none; }
+.sdlg-hit:focus-visible, .sdlg-subhit:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sdlg-hit-crumb { display: block; font-size: 11px; color: var(--ink-muted); }
+.sdlg-hit-title { display: block; font-weight: 600; color: var(--accent-ink); }
+.sdlg-hit-excerpt { display: block; font-size: var(--step--1); color: var(--ink-soft); line-height: 1.7; }
+.sdlg-hit-excerpt mark { padding: 0 .1em; border-radius: 3px; background: #ffe9a8; color: inherit; }
+.sdlg-subresults { list-style: none; margin: 0; padding: 0 6px 6px 20px; border-top: 1px solid var(--border); }
+.sdlg-subresults > li { position: relative; padding-left: 10px; }
+.sdlg-subresults > li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--border-strong); }
+.sdlg-subresults > li:last-child::before { bottom: auto; height: 22px; }
+.sdlg-subresults > li::after { content: ""; position: absolute; left: 0; top: 22px; width: 10px; border-top: 1px solid var(--border-strong); }
+.sdlg-subresults > li + li { border-top: 1px solid var(--border); }
+.sdlg-subhit-title { display: block; font-size: var(--step--1); font-weight: 600; color: var(--accent-ink); }
+.sdlg-more { width: 100%; margin-top: 8px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink-soft); font-size: var(--step--1); cursor: pointer; }
+.sdlg-foot { display: flex; align-items: center; flex-wrap: wrap; flex-shrink: 0; gap: 14px; padding: 6px 14px; border-top: 1px solid var(--border); background: var(--surface-2); color: var(--ink-muted); font-size: 11px; }
+.sdlg-foot .sdlg-keyhint { display: inline-flex; align-items: center; gap: 4px; }
+.sdlg-credit { min-height: 36px; margin-left: auto; padding: 5px 8px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--accent-ink); font: inherit; line-height: 1.5; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.sdlg-credit:hover { background: var(--accent-wash); }
+.sdlg :focus-visible { outline-offset: 2px; }
+
+@media (max-width: 1300px) {
+  .search-btn { width: 36px; justify-content: center; padding: 0; }
+  .search-btn-label, .search-kbd { display: none; }
+}
+@media (max-width: 640px) {
+  .sdlg-box { width: 100vw; height: 100%; max-height: none; margin: 0; border: 0; border-radius: 0; }
+  .sdlg-foot { padding: 4px 12px max(4px, env(safe-area-inset-bottom)); }
+  .sdlg-foot .sdlg-keyhint { display: none; }
+  .sdlg-credit { min-height: 44px; }
+  .picker-btn > span:not(.icon) { max-width: 4.5rem; }
+}
+@media (max-width: 600px) {
+  /* With a menu in the header, the versions are listed inside it. */
+  .hdr-version--in-menu { display: none; }
+  .nav-versions { display: block; margin-top: 12px; padding: 14px 16px 4px; border-top: 1px solid var(--line); }
+}
+@media (max-width: 480px) {
+  .hdr-version .picker-btn > span:not(.icon), .hdr-version .picker-btn .icon-drop-arrow { display: none; }
+  .hdr-version .picker-btn { width: 36px; justify-content: center; padding: 0; }
+}

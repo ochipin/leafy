@@ -1,0 +1,9 @@
+{{ define "main" }}
+  {{ partial "page-header.html" (dict "Page" . "Eyebrow" "404" "Title" (i18n "error.404_title") "Description" (i18n "error.404_description") "Breadcrumbs" "") }}
+  <div class="page-shell container">
+    <p class="doc-cta">
+      <a class="btn" href="{{ site.Home.RelPermalink }}">{{ i18n "ui.home" }}</a>
+      <button type="button" class="btn btn--ghost" data-search-open>{{ i18n "ui.search" }}</button>
+    </p>
+  </div>
+{{ end }}

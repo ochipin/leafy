@@ -1,0 +1,20 @@
+{{- /* Clean descendant boundaries even for wrappers that pass .Inner through.
+     Mark only nested output, so literal HTML in code is never mistaken for a
+     rendered child. These boundaries are removed before publishing. */ -}}
+{{- $html := printf "%s" .html -}}
+{{- range $id, $child := .shortcode.Store.Get "leafy-child-html" | default dict -}}
+  {{- $html = replace $html $child.source $child.html -}}
+  {{- /* A child that Hugo has indented is not where it was recorded (see
+       render.html): take it by its marks. "$" would name a group here. */ -}}
+  {{- if strings.Contains $html (printf "<!--leafy-child-start-%s-->" $id) -}}
+    {{- $html = replaceRE (printf `(?s)<!--leafy-child-start-%s-->.*?<!--leafy-child-end-%s-->` $id $id) (replace $child.html "$" "$$") $html -}}
+  {{- end -}}
+{{- end -}}
+{{- with .shortcode.Parent -}}
+  {{- $inline := in (slice "icon" "badge" "button") $.shortcode.Name -}}
+  {{- $id := crypto.SHA256 $html -}}
+  {{- $source := printf "<!--leafy-child-start-%s-->%s<!--leafy-child-end-%s-->" $id $html $id -}}
+  {{- .Store.SetInMap "leafy-child-html" $id (dict "source" $source "html" $html "inline" $inline) -}}
+  {{- $html = $source -}}
+{{- end -}}
+{{- return ($html | safeHTML) -}}

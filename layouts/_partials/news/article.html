@@ -1,0 +1,52 @@
+{{- /*
+A news article: the line with "NEW", category and date above the text, and
+below the text the older and the newer article (by date, across categories)
+and the way back to the list. Called with (dict "page" . "root" <news folder>)
+from page.html.
+*/ -}}
+{{- $page := .page -}}
+{{- $root := .root -}}
+{{- $article := partial "article/content.html" (dict "Page" $page "HTML" (partial "render-content.html" $page)) -}}
+{{- /* The description of an article is its summary in lists: the banner shows the lead only. */ -}}
+{{- $lead := "" -}}
+{{- with $page.Params.lead }}{{ $lead = . | markdownify }}{{ end -}}
+{{ partial "page-header.html" (dict "Page" $page "Description" $lead) }}
+<div class="page-shell container">
+  <div class="article-layout{{ if $article.Entries }} has-toc{{ end }}" data-article-layout>
+    <div class="article-main">
+      <article class="doc news-article" data-article-body>
+        <p class="news-meta">{{ partial "news/meta.html" (dict "page" $page "root" $root "link" true) }}</p>
+        <div class="prose">
+          {{ $article.Content }}
+        </div>
+        {{- $all := $root.RegularPagesRecursive.ByDate.Reverse }}
+        {{- $older := false }}{{ $newer := false }}
+        {{- range $i, $p := $all }}
+          {{- if eq $p.RelPermalink $page.RelPermalink }}
+            {{- if gt $i 0 }}{{ $newer = index $all (sub $i 1) }}{{ end }}
+            {{- if lt (add $i 1) (len $all) }}{{ $older = index $all (add $i 1) }}{{ end }}
+            {{- break }}
+          {{- end }}
+        {{- end }}
+        {{- if or $older $newer }}
+        <nav class="pager" aria-label="{{ i18n "ui.pager" }}">
+          {{ with $older }}
+            <a class="pager-card" href="{{ .RelPermalink }}" rel="prev">
+              <span class="pager-dir"><span class="icon icon-arrow-left" aria-hidden="true"></span>{{ i18n "news.prev" }}{{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ end }}</span>
+              <span class="pager-title">{{ .LinkTitle }}</span>
+            </a>
+          {{ else }}<span></span>{{ end }}
+          {{ with $newer }}
+            <a class="pager-card pager-card--next" href="{{ .RelPermalink }}" rel="next">
+              <span class="pager-dir">{{ i18n "news.next" }}{{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ end }}<span class="icon icon-arrow-right" aria-hidden="true"></span></span>
+              <span class="pager-title">{{ .LinkTitle }}</span>
+            </a>
+          {{ end }}
+        </nav>
+        {{- end }}
+        <p class="news-back"><a href="{{ $root.RelPermalink }}">{{ i18n "news.back" (dict "title" $root.LinkTitle) }}</a></p>
+      </article>
+    </div>
+    {{ partial "article/toc.html" (dict "Page" $page "Entries" $article.Entries) }}
+  </div>
+</div>

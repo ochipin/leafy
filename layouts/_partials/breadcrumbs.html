@@ -1,0 +1,13 @@
+{{ $links := partialCached "page-links.html" . .RelPermalink site.BaseURL }}
+<nav class="breadcrumbs" aria-label="{{ i18n "ui.breadcrumbs" }}">
+  <ol>
+    {{ range .Ancestors.Reverse }}
+      {{ if .IsHome }}
+        {{ if ne $.RelPermalink $links.HomeURL }}<li><a href="{{ $links.HomeURL }}">{{ i18n "ui.home" }}</a></li>{{ end }}
+      {{ else if .Title }}
+        <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+      {{ end }}
+    {{ end }}
+    <li><span aria-current="page">{{ .LinkTitle }}</span></li>
+  </ol>
+</nav>

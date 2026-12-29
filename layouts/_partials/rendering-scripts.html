@@ -1,0 +1,5 @@
+{{- /* The small loader inspects actual rendered DOM, including shortcode and
+  listing content. Mermaid itself is fetched only when a diagram is present. */ -}}
+{{- with resources.Get "js/mermaid.js" | minify | fingerprint -}}
+  <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer data-mermaid-url="{{ partial "site-url.html" "/vendor/mermaid/12.0.0/mermaid.esm.min.mjs" }}" data-diagram-error="{{ partial "i18n.html" (dict "Page" $ "Key" "leafy_diagram_error") }}" data-diagram-load-error="{{ partial "i18n.html" (dict "Page" $ "Key" "leafy_diagram_load_error") }}"></script>
+{{- end -}}

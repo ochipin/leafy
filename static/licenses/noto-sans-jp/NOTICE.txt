@@ -1,0 +1,13 @@
+Noto Sans JP — Google Fonts v56, normal style, variable weight 100–900
+
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+License: SIL Open Font License 1.1, preserved without changes in OFL.txt.
+
+Official source: https://github.com/google/fonts/tree/main/ofl/notosansjp
+Official specimen: https://fonts.google.com/noto/specimen/Noto+Sans+JP
+
+The theme includes 124 WOFF2 subsets from the official Google Fonts CSS API.
+Font bytes are unmodified; filenames identify their version and subset.
+The source URLs, checksums and byte counts are recorded in manifest.json,
+copied from assets/fonts/noto-sans-jp/manifest.json in the theme.
+Keep the copyright notice, license and source record with redistributed fonts.

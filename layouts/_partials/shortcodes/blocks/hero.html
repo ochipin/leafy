@@ -1,0 +1,23 @@
+{{- /* The band at the top of a landing page. It is painted with the gradient
+     of the page banner (BaseColor), over the full width of the window. An
+     image is optional: without one the text uses the whole band. */ -}}
+{{- $h := .Page.Params.hero | default dict -}}
+{{- $title := .Get "title" | default $h.title | default .Page.Title -}}
+{{- $eyebrow := .Get "eyebrow" | default $h.eyebrow -}}
+{{- $lead := .Get "lead" | default $h.lead -}}
+{{- $image := .Get "image" | default $h.image | default site.Params.character -}}
+{{- $alt := .Get "imageAlt" | default $h.imageAlt | default "" -}}
+<section class="lp-hero{{ if $image }} lp-hero--art{{ end }}">
+  <div class="lp-hero-bg" aria-hidden="true"></div>
+  <div class="lp-hero-text">
+    {{ with $eyebrow }}<p class="lp-eyebrow">{{ . }}</p>{{ end }}
+    <h1 class="lp-title">{{ $title | $.Page.RenderString }}</h1>
+    {{ with $lead }}<p class="lp-lead">{{ . | $.Page.RenderString }}</p>{{ end }}
+    {{ partial "shortcodes/render.html" (dict "shortcode" . "inner" .InnerDeindent) }}
+  </div>
+  {{- with $image }}
+  <div class="lp-hero-art">
+    <img class="lp-char" src="{{ . | partial "site-url.html" }}" alt="{{ $alt }}" fetchpriority="high">
+  </div>
+  {{- end }}
+</section>

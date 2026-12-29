@@ -1,0 +1,10 @@
+{{- /* Content records the math flag before the head is written. Branch pages
+  may also embed child content or summaries, which are rendered later. */ -}}
+{{- $content := .Content -}}
+{{- $hasMath := or (.Store.Get "leafy-has-math") (strings.Contains (printf "%s" $content) `class="math math--`) .IsBranch -}}
+{{- if $hasMath -}}
+  <link rel="stylesheet" href="{{ partial "site-url.html" "/vendor/katex/0.18.4/katex.min.css" }}">
+{{- end -}}
+{{- with resources.Get "css/rendering.css" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{- end -}}

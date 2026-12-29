@@ -1,0 +1,72 @@
+{{- /* An image of the text: a figure that opens in the image viewer, with the
+  title (or the alternative text) as its caption. Images that Hugo can read
+  (page resources, assets) are resized to WebP in several widths.
+  "#inline" and "#wide" at the end of the address choose the size. */ -}}
+{{- $dest := .Destination -}}
+{{- $url := urls.Parse $dest -}}
+{{- /* .Text is already rendered, including when called from a shortcode. */ -}}
+{{- $caption := .Text -}}
+{{- with .Title }}{{ $caption = . | $.Page.RenderString }}{{ end -}}
+{{- $captionText := $caption | plainify -}}
+{{- $cls := "fig" -}}
+{{- if in (slice "inline" "wide") $url.Fragment -}}
+  {{- $cls = printf "fig fig--%s" $url.Fragment -}}
+  {{- $dest = replaceRE "#.*$" "" $dest -}}
+{{- end -}}
+{{- /* Only the display hint is removed: a query or an SVG fragment stays. */ -}}
+{{- $suffix := replaceRE "^[^?#]*" "" $dest -}}
+{{- $img := false -}}
+{{- if and $url.Path (not $url.IsAbs) (not $url.Host) -}}
+  {{- $img = .Page.Resources.GetMatch $url.Path -}}
+  {{- if not $img -}}{{- $img = resources.Get $url.Path -}}{{- end -}}
+  {{- if not $img -}}
+    {{- range .Page.AllTranslations -}}
+      {{- with .Resources.GetMatch $url.Path -}}{{- $img = . -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if and $img (eq $img.MediaType.MainType "image") (not (in (slice "svg" "gif") $img.MediaType.SubType)) -}}
+  {{- $w := $img.Width -}}
+  {{- $orig := $img -}}
+  {{- $max := int (site.Params.images.maxWidth | default 1440) -}}
+  {{- $source := $img -}}
+  {{- if or (gt $w $max) (ge $w 480) -}}
+    {{- /* Copy to a short name first, so that generated images and the image
+      cache do not carry the long path of the original. */ -}}
+    {{- $source = partial "image-processing-source.html" $img -}}
+  {{- end -}}
+  {{- $display := $img -}}
+  {{- if gt $w $max -}}{{- $display = $source.Resize (printf "%dx webp q82" $max) -}}{{- end -}}
+  {{- $set := slice -}}
+  {{- range (slice 480 768 1024 1440) -}}
+    {{- if le . $w -}}
+      {{- $v := $source.Resize (printf "%dx webp q80" .) -}}
+      {{- $set = $set | append (printf "%s%s %dw" $v.RelPermalink $suffix .) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if eq (len $set) 0 -}}{{- $set = $set | append (printf "%s%s %dw" $display.RelPermalink $suffix $display.Width) -}}{{- end -}}
+  <figure class="{{ $cls }}">
+    <button type="button" class="fig-zoom" data-lbx="{{ printf "%s%s" $orig.RelPermalink $suffix }}" data-lbx-cap="{{ $captionText }}" aria-label="{{ i18n "ui.zoom_image" }}">
+      <img src="{{ printf "%s%s" $display.RelPermalink $suffix }}"
+           srcset="{{ delimit $set ", " }}"
+           sizes="(min-width: 1200px) 820px, (min-width: 900px) 62vw, 92vw"
+           width="{{ $display.Width }}" height="{{ $display.Height }}"
+           alt="{{ .PlainText }}" loading="lazy" decoding="async">
+      <span class="fig-hint"><span class="icon icon-search" aria-hidden="true"></span></span>
+    </button>
+    {{ with $caption }}<figcaption>{{ . }}</figcaption>{{ end }}
+  </figure>
+{{- else -}}
+  {{- $src := $dest -}}
+  {{- if or (strings.HasPrefix $dest "/") (findRE `^[a-zA-Z][a-zA-Z0-9+.-]*:` $dest) -}}
+    {{- $src = partialCached "site-url.html" $dest $dest site.BaseURL -}}
+  {{- end -}}
+  {{- with $img }}{{ $src = printf "%s%s" .RelPermalink $suffix }}{{ end -}}
+  <figure class="{{ $cls }}">
+    <button type="button" class="fig-zoom" data-lbx="{{ $src }}" data-lbx-cap="{{ $captionText }}" aria-label="{{ i18n "ui.zoom_image" }}">
+      <img src="{{ $src }}" alt="{{ .PlainText }}" loading="lazy" decoding="async">
+      <span class="fig-hint"><span class="icon icon-search" aria-hidden="true"></span></span>
+    </button>
+    {{ with $caption }}<figcaption>{{ . }}</figcaption>{{ end }}
+  </figure>
+{{- end -}}

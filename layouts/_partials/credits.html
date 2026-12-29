@@ -1,0 +1,21 @@
+{{- /* Publish one shared, cacheable fragment per language; fetch it on demand. */ -}}
+{{- $content := partial "credits-content.html" . -}}
+{{- $path := printf "credits/%s.html" .Language.Name -}}
+{{- $resource := resources.FromString $path $content | minify | fingerprint -}}
+<dialog id="credits-dialog" class="cdlg" aria-labelledby="credits-title" data-credits-src="{{ $resource.RelPermalink }}" data-credits-loading="{{ i18n "leafy_credits_loading" }}" data-credits-error="{{ i18n "leafy_credits_load_error" }}">
+  <div class="cdlg-box">
+    <header class="cdlg-head">
+      <h2 id="credits-title" tabindex="-1">{{ i18n "leafy_credits" }}</h2>
+      <button class="cdlg-close" type="button" data-credits-close aria-label="{{ i18n "leafy_credits_close" }}">
+        <span aria-hidden="true">×</span>
+      </button>
+    </header>
+    <div class="cdlg-body">
+      <div class="cdlg-status" role="status">
+        <p class="cdlg-message">{{ i18n "leafy_credits_loading" }}</p>
+        <button class="cdlg-retry" type="button" data-credits-retry hidden>{{ i18n "leafy_credits_retry" }}</button>
+      </div>
+      <div class="cdlg-content" aria-busy="false" hidden></div>
+    </div>
+  </div>
+</dialog>

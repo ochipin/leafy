@@ -1,0 +1,26 @@
+{{- /* The pointer for logged-in visitors (search-login.html) is read into a
+       variable first. Written as {{ with partialCached ... }} inside the tag,
+       Hugo printed "ZgotmplZ" in place of the attribute whenever the partial
+       returned "" (every site that does not use params.showLogin). */ -}}
+{{- $login := partialCached "search-login.html" . site.Language.Lang site.Role.Name -}}
+<dialog id="search-dialog" class="sdlg" aria-label="{{ i18n "ui.search" }}" data-search-index="{{ partialCached "search-index.html" . site.Language.Lang }}"{{ with $login }} data-search-login="{{ . }}"{{ end }} data-search-lib="{{ partial "site-url.html" "/vendor/minisearch/7.2.0/minisearch.js" }}"
+  data-text-hint="{{ i18n "ui.search_hint" }}" data-text-empty="{{ i18n "ui.search_empty" }}" data-text-searching="{{ i18n "ui.search_running" }}" data-text-missing="{{ i18n "ui.search_missing" }}" data-text-failed="{{ i18n "ui.search_failed" }}" data-text-count="{{ i18n "ui.search_count" (dict "Count" 2) }}" data-text-count-one="{{ i18n "ui.search_count" (dict "Count" 1) }}">
+  <div class="sdlg-box">
+    <div class="sdlg-head">
+      <span class="icon icon-search" aria-hidden="true"></span>
+      <input id="search-input" class="sdlg-input" type="search" autocomplete="off" spellcheck="false" aria-label="{{ i18n "ui.search_placeholder" }}" aria-controls="search-results" placeholder="{{ i18n "ui.search_placeholder" }}">
+      <button type="button" class="sdlg-close" data-search-close aria-label="{{ i18n "ui.close" }}"><kbd>Esc</kbd></button>
+    </div>
+    <p id="search-summary" class="sdlg-summary" role="status" aria-atomic="true" hidden></p>
+    <div class="sdlg-body">
+      <p id="search-status" class="sdlg-status" role="status">{{ i18n "ui.search_hint" }}</p>
+      <ol id="search-results" class="sdlg-results"></ol>
+      <button type="button" id="search-more" class="sdlg-more" hidden>{{ i18n "ui.load_more" }}</button>
+    </div>
+    <div class="sdlg-foot">
+      <span class="sdlg-keyhint"><kbd>↑</kbd><kbd>↓</kbd> {{ i18n "ui.kbd_move" }}</span>
+      <span class="sdlg-keyhint"><kbd>Enter</kbd> {{ i18n "ui.kbd_open" }}</span>
+      <button type="button" class="sdlg-credit" data-credits-open aria-haspopup="dialog" aria-controls="credits-dialog">{{ i18n "ui.credits" }}</button>
+    </div>
+  </div>
+</dialog>

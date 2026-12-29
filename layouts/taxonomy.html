@@ -1,0 +1,14 @@
+{{ define "main" }}
+  {{ partial "page-header.html" (dict "Page" .) }}
+  <div class="page-shell container">
+    <div class="article-layout">
+      <div class="article-main">
+        <div class="prose">
+          <ul class="terms">
+            {{ range .Pages.ByTitle }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a> <span class="badge">{{ len .Pages }}</span></li>{{ end }}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+{{ end }}

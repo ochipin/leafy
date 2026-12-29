@@ -1,0 +1,16 @@
+/* Inline formulas must not become tiny scroll containers around glyphs. */
+.math { min-width: 0; max-width: 100%; }
+.math--inline { display: inline; overflow: visible; }
+.math--block { overflow-x: auto; margin-block: 26px; }
+.math--block .katex-display { margin: 0; padding-block: .5rem; }
+.math--block .katex-display > .katex { width: max-content; min-width: 100%; }
+.math--block:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.math--error { color: #a92835; }
+.math--block.math--error { padding: 16px; border: 1px solid currentColor; border-radius: 10px; background: #fff0f2; }
+.math--error pre { margin: .5rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.math--error code { color: inherit; }
+.mermaid-wrap { min-width: 0; max-width: 100%; margin-block: 26px; padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.mermaid-wrap pre.mermaid { margin: 0; padding: 0; overflow-x: auto; background: transparent; border: 0; border-radius: 0; color: var(--ink); font-family: var(--font-code); font-size: 13px; white-space: pre; }
+.mermaid-wrap pre.mermaid[data-render-state="ready"] { white-space: normal; text-align: center; }
+.mermaid-wrap .mermaid > svg { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+.mermaid-wrap .mermaid-error { margin: 12px 0 0; color: #a92835; font-size: 13px; }

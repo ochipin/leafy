@@ -1,0 +1,12 @@
+{{/*
+ページの先頭に、サイトの色の帯でキャッチコピーを表示します。画像も置けます。省略した引数はページの params.hero から読みます。本文には説明や actions / command を置けます。本文中の配置順で表示します。
+
+@param {string} [title] キャッチコピー。省略時は params.hero.title、ページタイトルの順で使用。
+@param {string} [eyebrow] 見出しの上の短いラベル。
+@param {string} [lead] 説明文。
+@param {string} [image] 帯の右に置く画像のURL。省略時は params.hero.image、params.character の順で使用。どちらも無ければ、画像なしの帯になります。
+@param {string} [imageAlt] 画像の代替テキスト。
+*/}}
+{{- $inner := .InnerDeindent -}}
+{{- $html := partial "shortcodes/blocks/hero.html" . -}}
+{{- partial "shortcodes/emit.html" (dict "shortcode" . "html" $html) -}}
