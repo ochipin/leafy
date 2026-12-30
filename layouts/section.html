@@ -11,33 +11,28 @@
     {{ partial "faq/list.html" (dict "page" . "root" $faq) }}
   {{- else }}
     {{ $article := partial "article/content.html" (dict "Page" . "HTML" (partial "render-content.html" .)) }}
+    {{- /* The text of the folder, when its _index.md has one, then what the
+      folder holds: a list over the full width (_partials/folder/index.html). */}}
+    {{ $text := strings.TrimSpace (string $article.Content) }}
+    {{ $list := partial "folder/index.html" . }}
+    {{ $listed := strings.TrimSpace (string $list) }}
     {{ partial "page-header.html" (dict "Page" .) }}
-    <div class="page-shell container">
+    <div class="page-shell container{{ if $listed }} page-shell--folder{{ end }}">
       <div class="article-layout{{ if $article.Entries }} has-toc{{ end }}" data-article-layout>
         <div class="article-main">
           <article class="doc" data-article-body>
             <div class="prose">
               {{ $article.Content }}
-              {{- /* The pages and folders of this folder, in the order of their weight. */}}
-              {{ with .Pages.ByWeight }}
-              <div class="cards">
-                {{ range . }}
-                <article class="card card--link">
-                  <span class="card-head">
-                    <span class="icon icon-{{ .Params.icon | default (cond .IsSection "book" "docs") }}" aria-hidden="true"></span>
-                    <a class="card-title card-cover" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
-                    {{ with .Params.badge }}<span class="badge">{{ . }}</span>{{ end }}
-                  </span>
-                  {{ with .Description | default (.Summary | plainify | htmlUnescape | truncate 90) }}<div class="card-body">{{ . }}</div>{{ end }}
-                </article>
-                {{ end }}
-              </div>
-              {{ end }}
             </div>
           </article>
         </div>
         {{ partial "article/toc.html" (dict "Page" . "Entries" $article.Entries) }}
       </div>
+      {{ if $listed }}
+      <div class="folder{{ if $text }} folder--after-text{{ end }}">
+        {{ $list }}
+      </div>
+      {{ end }}
     </div>
   {{- end }}
 {{ end }}

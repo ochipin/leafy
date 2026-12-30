@@ -1,32 +1,93 @@
+{{- /* The panel of a folder in the header's menu (the mega menu).
+
+  At the left stand the name of the folder and its description. At the right
+  stands what is directly in the folder, the second level of the menu:
+
+    - an entry that holds nothing is a card: its icon, its name and its
+      description;
+    - an entry that holds pages is a column: its icon and its name, and below
+      them the names of what it holds (the third level);
+    - an entry of the third level that holds pages itself does not list them.
+      It says how many are directly in it and leads to its own page, which
+      lists them.
+
+  With columns, the cards stand below them, under a line, and the link to the
+  folder's own page stands at the left. Without columns that link follows the
+  cards.
+
+  Page     the page being written
+  Entry    the folder: an entry of navigation/model.html
+  Panel    its panel: id, columns, cards
+  Current  the ids of the entries that lead to the page (navigation/current.html) */ -}}
 {{- $page := .Page -}}
-{{- $model := .Model -}}
 {{- $entry := .Entry -}}
 {{- $panel := .Panel -}}
-<div class="mega-menu" id="{{ $panel.id }}" aria-labelledby="{{ $panel.id }}-title">
+{{- $current := .Current | default slice -}}
+{{- $chevron := `<svg class="mega-menu-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>` | safeHTML -}}
+{{- /* The link to the folder's own page. "overview" in the front matter gives
+  its words; an empty one takes the link away. */ -}}
+{{- $words := i18n "leafy_menu_overview" (dict "Title" $entry.name) -}}
+{{- if ne $entry.overview false }}{{ $words = $entry.overview }}{{ end -}}
+<div class="mega-menu{{ if $panel.columns }} mega-menu--columns{{ end }}" id="{{ $panel.id }}" aria-labelledby="{{ $panel.id }}-title">
   <div class="container mega-menu-inner">
     <div class="mega-menu-heading">
       <h2 id="{{ $panel.id }}-title">{{ $entry.name }}</h2>
-      {{- with $entry.description }}<p>{{ . }}</p>{{ end }}
-      {{- with $entry.overview }}<a class="mega-menu-overview" href="{{ $entry.url }}"{{ if $entry.page.Eq $page }} aria-current="page"{{ end }}>{{ . }}{{ partial "icon.html" "arrow" }}</a>{{ end }}
+      {{- with $entry.description }}
+      <p>{{ . }}</p>
+      {{- end }}
+      {{- if and $panel.columns $words }}
+      {{ partial "navigation/mega-menu-overview.html" (dict "Page" $page "Entry" $entry "Words" $words) }}
+      {{- end }}
     </div>
-    <div class="mega-menu-groups">
-      {{- range $panel.groups -}}
-        {{- $groupID := printf "%s-group-%s" $panel.id (substr (crypto.SHA256 .id) 0 12) -}}
-        <section class="mega-menu-group" aria-labelledby="{{ $groupID }}">
-          <h3 class="mega-menu-group-title" id="{{ $groupID }}">
-            {{- if .url -}}
-              <a class="mega-menu-category-link" href="{{ .url }}"{{ if .page.Eq $page }} aria-current="page"{{ end }}><span class="mega-menu-icon icon icon-{{ .icon }}" aria-hidden="true"></span><span>{{ .name }}</span>{{ partial "icon.html" "arrow" }}</a>
-            {{- else -}}
-              <span class="mega-menu-icon icon icon-{{ .icon }}" aria-hidden="true"></span><span>{{ .name }}</span>
-            {{- end -}}
+    <div class="mega-menu-body">
+      {{- with $panel.columns }}
+      <div class="mega-menu-columns">
+        {{- range . }}
+        {{- $columnID := printf "%s-column-%s" $panel.id (substr (crypto.SHA256 .id) 0 12) }}
+        <section class="mega-menu-column" aria-labelledby="{{ $columnID }}">
+          <h3 class="mega-menu-column-title" id="{{ $columnID }}">
+            <a class="mega-menu-category-link{{ if and (in $current .id) (not (.page.Eq $page)) }} is-current{{ end }}" href="{{ .url }}"{{ if .page.Eq $page }} aria-current="page"{{ end }}>
+              <span class="mega-menu-icon icon icon-{{ .icon }}" aria-hidden="true"></span>
+              <span class="mega-menu-name">{{ .name }}{{ with .badge }} <span class="badge">{{ . }}</span>{{ end }}</span>
+              {{- $chevron }}
+            </a>
           </h3>
-          {{- with .description }}<p class="mega-menu-category-description">{{ . }}</p>{{ end }}
-          {{- with .entries }}
-            <ul class="mega-menu-links">
-              {{ partial "navigation/mega-links.html" (dict "Page" $page "Model" $model "Entries" .) }}
-            </ul>
-          {{- end }}
+          <ul class="mega-menu-links">
+            {{- range .entries }}
+            <li>
+              <a class="mega-menu-link{{ if .count }} mega-menu-link--more{{ end }}{{ if and (in $current .id) (not (.page.Eq $page)) }} is-current{{ end }}" href="{{ .url }}"{{ if .page.Eq $page }} aria-current="page"{{ end }}>
+                <span class="mega-menu-name">{{ .name }}{{ with .badge }} <span class="badge">{{ . }}</span>{{ end }}</span>
+                {{- if .count }}
+                <span class="mega-menu-count">{{ i18n "leafy_pages_count" (dict "Count" .count) }}</span>
+                {{- $chevron }}
+                {{- end }}
+              </a>
+            </li>
+            {{- end }}
+          </ul>
         </section>
+        {{- end }}
+      </div>
+      {{- end }}
+      {{- if or $panel.cards (and (not $panel.columns) $words) }}
+      <ul class="mega-menu-cards">
+        {{- range $panel.cards }}
+        <li>
+          <a class="mega-menu-link mega-menu-card" href="{{ .url }}"{{ if .page.Eq $page }} aria-current="page"{{ end }}>
+            <span class="mega-menu-icon icon icon-{{ .icon }}" aria-hidden="true"></span>
+            <span class="mega-menu-card-text">
+              <span class="mega-menu-name">{{ .name }}{{ with .badge }} <span class="badge">{{ . }}</span>{{ end }}</span>
+              {{- with .description }}
+              <span class="mega-menu-description">{{ . }}</span>
+              {{- end }}
+            </span>
+          </a>
+        </li>
+        {{- end }}
+        {{- if and (not $panel.columns) $words }}
+        <li class="mega-menu-cards-overview">{{ partial "navigation/mega-menu-overview.html" (dict "Page" $page "Entry" $entry "Words" $words) }}</li>
+        {{- end }}
+      </ul>
       {{- end }}
     </div>
   </div>

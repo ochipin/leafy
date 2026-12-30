@@ -59,7 +59,7 @@
 {{ partialCached "fonts.html" . site.BaseURL }}
 {{- /* One stylesheet. Only the icon font's address needs the template. */ -}}
 {{ $styles := slice }}
-{{ range $name := slice "main" "icons" "navigation" "content" "code-blocks" "landing" "news" "faq" "timeline" "search" "toc" "credits" }}
+{{ range $name := slice "main" "icons" "navigation" "content" "code-blocks" "landing" "folder" "news" "faq" "timeline" "search" "toc" "credits" }}
   {{ with resources.Get (printf "css/%s.css" $name) }}
     {{ $style := . }}
     {{ if eq $name "icons" }}{{ $style = . | resources.ExecuteAsTemplate "css/gen/icons.css" $ }}{{ end }}

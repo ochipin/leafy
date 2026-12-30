@@ -333,7 +333,7 @@ def check_site(name, languages, cascade=False, news_params=None):
             assert side == [root + "/guides/first/", root + "/guides/second/", root + "/guides/mistake/"], "%s: guides menu %r" % (name, side)
             assert guide.find("aside", "article-toc"), name + ": an ordinary page lost its table of contents"
             assert not guide.find(None, "news-meta"), name + ": an ordinary page got the news line"
-            assert page(public / "guides" / "index.html").find("div", "cards"), name + ": an ordinary folder lost its cards"
+            assert page(public / "guides" / "index.html").find("ul", "folder-list"), name + ": an ordinary folder lost the list of its pages"
             mistake = page(public / "guides" / "mistake" / "index.html").one("article", "doc")
             assert "news" not in mistake.classes() and "Still a page." in mistake.text(), name + ": a page asking for the news layout"
 

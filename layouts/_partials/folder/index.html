@@ -1,0 +1,97 @@
+{{- /* What a folder holds, on the folder's own page (section.html).
+
+  The pages and folders directly in the folder are listed in the order of
+  their weight. There are two forms:
+
+    - a list of rows (no entry holds pages itself): the icon and the name of
+      an entry, and its description beside them;
+    - a browser (a folder in it holds pages): at the left the entries, a
+      folder with the number of pages directly in it; at the right the pages
+      of the folder that is chosen, and a link to that folder's own page.
+      A click on a folder at the left chooses it (assets/js/main.js); a click
+      on a page opens the page. A folder at the right that holds pages itself
+      says how many, and leads to its own page, which lists them the same way.
+
+  The pages of a folder are written right after its entry, inside the same
+  list item. Wide screens show them at the right, narrow ones below the entry.
+  Without JavaScript every folder shows its pages below it, and its entry is
+  an ordinary link to its page.
+
+  A folder with a list of its own kind (news, FAQ) or with "layout: landing"
+  is an entry like a page: its page is the place for what it holds.
+
+  Call it with the folder's page. */ -}}
+{{- $entries := slice -}}
+{{- $browse := false -}}
+{{- range .Pages.ByWeight -}}
+  {{- $inside := slice -}}
+  {{- if and .IsSection (not (in (slice "news" "faq" "landing") .Layout)) -}}
+    {{- $inside = .Pages.ByWeight -}}
+  {{- end -}}
+  {{- if $inside }}{{ $browse = true }}{{ end -}}
+  {{- $entries = $entries | append (dict "page" . "inside" $inside) -}}
+{{- end -}}
+{{- $chevron := `<svg class="folder-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>` | safeHTML -}}
+{{- if and $entries (not $browse) }}
+<ul class="folder-index folder-list" aria-label="{{ i18n "leafy_folder_contents" }}">
+  {{- range $entries }}
+  {{- with .page }}
+  <li>
+    <a class="folder-row" href="{{ .RelPermalink }}">
+      <span class="folder-icon icon icon-{{ .Params.icon | default (cond .IsSection "book" "docs") }}" aria-hidden="true"></span>
+      <span class="folder-name">{{ .LinkTitle }}{{ with .Params.badge }} <span class="badge">{{ . }}</span>{{ end }}</span>
+      {{- with .Description | default (.Summary | plainify | htmlUnescape | truncate 90) }}
+      <span class="folder-description">{{ . }}</span>
+      {{- end }}
+    </a>
+  </li>
+  {{- end }}
+  {{- end }}
+</ul>
+{{- else if $entries }}
+{{- $chosen := false }}
+<ul class="folder-index folder-browser" data-folder-browser style="--folder-rows: {{ len $entries }}">
+  {{- range $entries }}
+  {{- $inside := .inside }}
+  {{- with .page }}
+  {{- $id := printf "folder-%s" (substr (crypto.SHA256 .Path) 0 12) }}
+  {{- $open := and $inside (not $chosen) }}
+  {{- if $open }}{{ $chosen = true }}{{ end }}
+  <li class="folder-item{{ if $inside }} folder-item--folder{{ end }}{{ if $open }} is-open{{ end }}"{{ if $inside }} data-folder="{{ $id }}"{{ end }}>
+    <a class="folder-entry" href="{{ .RelPermalink }}">
+      <span class="folder-icon icon icon-{{ .Params.icon | default (cond .IsSection "book" "docs") }}" aria-hidden="true"></span>
+      <span class="folder-name">{{ .LinkTitle }}{{ with .Params.badge }} <span class="badge">{{ . }}</span>{{ end }}</span>
+      {{- if $inside }}
+      <span class="folder-count">{{ i18n "leafy_pages_count" (dict "Count" (len $inside)) }}</span>
+      {{- end }}
+    </a>
+    {{- if $inside }}
+    <section class="folder-pane" id="{{ $id }}" aria-labelledby="{{ $id }}-title">
+      <div class="folder-pane-head">
+        <h2 class="folder-pane-title" id="{{ $id }}-title">{{ .LinkTitle }}</h2>
+        <a class="folder-open" href="{{ .RelPermalink }}"><span>{{ i18n "leafy_folder_open" }}</span>{{ partial "icon.html" "arrow" }}</a>
+      </div>
+      <p class="folder-pane-label">{{ i18n "leafy_folder_contents" }}</p>
+      <ul class="folder-pane-list">
+        {{- range $inside }}
+        {{- $deeper := 0 }}
+        {{- if and .IsSection (not (in (slice "news" "faq" "landing") .Layout)) }}{{ $deeper = len .Pages }}{{ end }}
+        <li>
+          <a class="folder-pane-link" href="{{ .RelPermalink }}">
+            <span class="folder-icon icon icon-{{ .Params.icon | default (cond .IsSection "book" "docs") }}" aria-hidden="true"></span>
+            <span class="folder-name">{{ .LinkTitle }}{{ with .Params.badge }} <span class="badge">{{ . }}</span>{{ end }}</span>
+            {{- if $deeper }}
+            <span class="folder-count">{{ i18n "leafy_pages_count" (dict "Count" $deeper) }}</span>
+            {{- $chevron }}
+            {{- end }}
+          </a>
+        </li>
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+  </li>
+  {{- end }}
+  {{- end }}
+</ul>
+{{- end }}

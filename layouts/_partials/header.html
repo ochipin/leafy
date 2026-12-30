@@ -29,7 +29,7 @@
               <a class="nav-parent-link{{ if in $currentNavigation .id }} is-current{{ end }}" href="{{ .url }}"{{ if .page.Eq $ }} aria-current="page"{{ end }}>{{ .name }}</a>
               <details class="nav-dropdown" name="main-navigation">
                 <summary aria-label="{{ i18n "leafy_toggle_menu" (dict "Title" .name) }}" aria-controls="{{ $panel.id }}"{{ if in $currentNavigation .id }} class="is-current"{{ end }}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                {{ partial "navigation/mega-menu.html" (dict "Page" $ "Model" $navigation "Entry" . "Panel" $panel) }}
+                {{ partial "navigation/mega-menu.html" (dict "Page" $ "Entry" . "Panel" $panel "Current" $currentNavigation) }}
               </details>
             {{ else }}
               <a href="{{ .url }}"{{ if .page.Eq $ }} aria-current="page"{{ else if in $currentNavigation .id }} class="is-current"{{ end }}>{{ .name }}</a>

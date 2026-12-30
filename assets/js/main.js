@@ -251,6 +251,48 @@ document.addEventListener('click', (event) => {
   }).catch(() => { /* the command stays selectable */ });
 });
 
+// ---- A folder's page: a folder in the list shows its pages beside the list ----
+// Without this script the entry of a folder is a link to the folder's page.
+// Here a click chooses the folder instead; its page stays one click away (the
+// link in the pane), and a click with a modifier key still opens it. The
+// choice is kept in the history entry, so that coming back shows it again.
+document.querySelectorAll('[data-folder-browser]').forEach((browser) => {
+  const items = [...browser.querySelectorAll('.folder-item--folder')];
+  if (!items.length) return;
+  const entryOf = (item) => item.querySelector('.folder-entry');
+  const choose = (item) => {
+    items.forEach((other) => {
+      other.classList.toggle('is-open', other === item);
+      entryOf(other).setAttribute('aria-expanded', String(other === item));
+    });
+  };
+  const pick = (item) => {
+    if (item.classList.contains('is-open')) return;
+    choose(item);
+    try { history.replaceState({ ...(history.state || {}), leafyFolder: item.dataset.folder }, ''); } catch { /* the choice is not kept */ }
+    // On a narrow screen the pages of the folder above have just gone: keep the entry in view.
+    const box = entryOf(item).getBoundingClientRect();
+    if (box.top < 0 || box.bottom > window.innerHeight) entryOf(item).scrollIntoView({ block: 'nearest' });
+  };
+  items.forEach((item) => {
+    const entry = entryOf(item);
+    entry.setAttribute('role', 'button');
+    entry.setAttribute('aria-controls', item.dataset.folder);
+    entry.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      pick(item);
+    });
+    entry.addEventListener('keydown', (event) => {
+      if (event.key !== ' ') return;
+      event.preventDefault();
+      pick(item);
+    });
+  });
+  const kept = history.state && history.state.leafyFolder;
+  choose(items.find((item) => item.dataset.folder === kept) || items.find((item) => item.classList.contains('is-open')) || items[0]);
+});
+
 // ---- Tabs: consecutive .tab-panel elements become one group ----
 const revealTab = new WeakMap();
 document.querySelectorAll('.prose .tab-panel').forEach((panel) => {

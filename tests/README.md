@@ -18,11 +18,13 @@ for f in scripts/check-*.cjs; do node "$f" || break; done
 
 | スクリプト | 確認する内容 |
 | --- | --- |
-| `check-hupongo.py` | HuPongoが読む情報。Shortcodes先頭の説明と `@param`、`hupongo/shortcodes/*.yaml` の `usage`・`snippet`、見本画像の幅、`hupongo/layouts/*.yaml` とレイアウトの対応、`theme.toml` の名前と版、サンプルの記事が全言語にそろっていること、同梱のアイコン `static/favicon.png`（Hugoは不要） |
+| `check-hupongo.py` | HuPongoが読む情報。Shortcodes先頭の説明と `@param`、`hupongo/shortcodes/*.yaml` の `usage`・`snippet`、見本画像の幅、`hupongo/layouts/*.yaml` とレイアウトの対応、英語の説明 `hupongo/i18n/en.yaml`（すべての説明・引数・使い方・書き出し・レイアウトに英語があること、テーマに無いものやHuPongoが読まない項目が無いこと、日本語が残っていないこと、使い方の中のShortcodesの並びがもとと同じこと）、`theme.toml` の名前と版、サンプルの記事が全言語にそろっていること、同梱のアイコン `static/favicon.png`（Hugoは不要） |
 | `check-alerts.py` | `> [!NOTE]` などの囲み。5種類の色・アイコン・見出し、リスト・カード・タブ・手順・タイムラインの中での表示 |
 | `check-card.py` | `card` のアイコンと見出しの有無、ホーム向けの `variant`、1行に複数のバッジやアイコン |
 | `check-timeline.py` | `timeline`・`event` の並べ替え、最新の1件、状態の色、折りたたみ |
-| `check-landing.py` | `layout: landing` のページとフォルダ、`section` の見出し行、`card` のボタン |
+| `check-menu.py` | ヘッダーのメニューのパネル。2階層目のカードと列、3階層目の名前、その下をまとめる件数（言語ごとの言葉）、`navigation.main` の `false`・`expand`・`overview`、開いているページとそこまでの道筋の印 |
+| `check-folder.py` | フォルダのページの一覧。ページだけのフォルダの行（アイコン・名前・説明、説明が無いときの本文の冒頭）、中にページがあるフォルダを含むときの左の項目と右の枠、件数（言語ごとの言葉）、最初に選ぶフォルダ、`layout: news`・`faq`・`landing` のフォルダの扱い、中身が無いフォルダ |
+| `check-landing.py` | `layout: landing` のページとフォルダ、パンくず（ホーム以外のすべてのページにあり、読む人の言語のページへ進むこと。ランディングでは本文のすぐ上）、`section` の見出し行、`card` のボタン |
 | `check-news.py` | `layout: news` の一覧・カテゴリ・記事・ページ分割、メニュー、`news` Shortcode、「NEW」 |
 | `check-faq.py` | `layout: faq` の一覧・質問の種類・短い答え・「詳しく見る」、メニュー |
 | `check-pager.py` | 前後のページへのリンクと、フォルダをまたいだ読む順 |
@@ -44,7 +46,9 @@ for f in scripts/check-*.cjs; do node "$f" || break; done
 | `check-fragment.cjs` | 見出し・コードの行へのリンクの位置、折りたたみやタブの中の移動先、再読み込み、フレーム内での表示 |
 | `check-search.cjs` | 検索ダイアログ。全角・半角・日本語の検索、件数と最大3件の見出しリンク、キーボード操作、狭い画面 |
 | `check-credits.cjs` | 日本語単独・日英サブディレクトリ公開、遅延読み込み、ライセンスへのリンク、再試行、Esc・Tab・フォーカス復帰 |
-| `check-landing.cjs` | ランディングの幅、帯の見出し、カードの高さとボタンの位置、狭い画面 |
+| `check-menu.cjs` | メニューのパネルの配置。左の見出しと右の中身、2列のカード、横に並ぶ列、件数の位置、「一覧を見る」リンクの位置、クリックした行き先、Tabの順、マウスを乗せたとき・開いているページの色、狭い画面 |
+| `check-folder.cjs` | フォルダのページの一覧の配置と操作。行の幅と説明の開始位置、本文と一覧の左端、左の項目と右の枠の位置、高い枠の横でも変わらない項目の高さ、クリック・スペースキーでの切り替え、Tabの順、クリックした行き先、戻ったとき・再読み込みしたときの選択、色のコントラスト、狭い画面、JavaScriptなし |
+| `check-landing.cjs` | ランディングの幅、パンくずの帯の位置・色・クリックした行き先（`hero` で始まるページでは帯のすぐ下に `hero`、ホームには無し）、帯の見出し、カードの高さとボタンの位置、狭い画面 |
 | `check-card-links.cjs` | 全体がリンクのカードと、その中のリンク。クリックした場所ごとの行き先、キーボードのフォーカス |
 | `check-table-in-box.cjs` | 囲み・引用・カード・新着の枠の中の表の配色と読みやすさ |
 | `check-tasklist.cjs` | チェックリストの印の位置と、背景ごとのコントラスト |

@@ -1,0 +1,73 @@
+/* What a folder holds, on the folder's own page (_partials/folder/index.html):
+   a list of rows, or a browser with the entries at the left and the pages of
+   the chosen folder at the right. It uses the full width of the page. */
+.folder--after-text { margin-top: 48px; }
+/* The text of the folder starts where its list starts, not in the middle of the page. */
+.page-shell--folder > .article-layout:not(.has-toc) { margin-inline: 0; }
+.page-shell--folder > .article-layout:not(.has-toc) .prose > .fig--wide { width: 100%; margin-inline: 0; }
+.folder-index, .folder-pane-list { list-style: none; margin: 0; padding: 0; }
+.folder-icon { width: 24px; flex-shrink: 0; color: var(--link); font-size: 20px; line-height: 1.2; text-align: center; }
+.folder-name { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.folder-name .badge { vertical-align: 1px; }
+.folder-count { flex-shrink: 0; padding: 0 9px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1.8; white-space: nowrap; }
+.folder-chevron { flex-shrink: 0; color: var(--muted); }
+.folder-row, .folder-entry, .folder-pane-link { color: var(--ink); transition: background-color .12s ease, color .12s ease; }
+.folder-row:hover, .folder-entry:hover, .folder-pane-link:hover { color: var(--link); background: var(--accent-soft); text-decoration: none; }
+.folder-pane-link:hover .folder-chevron { color: var(--link); }
+.folder :focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+
+/* A list of rows: the icon and the name, and the description beside them. */
+.folder-list { border-top: 1px solid var(--line); }
+.folder-list > li { border-bottom: 1px solid var(--line); }
+.folder-row { display: grid; grid-template-columns: 24px minmax(0, 34%) minmax(0, 1fr); align-items: baseline; gap: 4px 14px; padding: 17px 14px; font-size: 15px; line-height: 1.7; }
+.folder-row > .folder-icon { align-self: start; margin-top: 3px; }
+.folder-description { color: var(--muted); font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+.folder-row:hover .folder-description { color: var(--ink-soft); }
+
+/* The browser. Without JavaScript, and on a narrow screen, the pages of a
+   folder stand below its entry. */
+.folder-entry { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 8px; font-size: 15px; line-height: 1.6; scroll-margin-top: 96px; }
+.folder-entry > .folder-name { flex: 1; }
+.folder-pane { margin: 4px 0 20px 38px; }
+.folder-pane-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
+.folder-pane-title { font-size: 20px; font-weight: 700; line-height: 1.5; letter-spacing: .02em; overflow-wrap: anywhere; }
+.folder-open { display: inline-flex; align-items: center; gap: 8px; color: var(--link); font-size: 13px; font-weight: 600; line-height: 1.6; }
+.folder-open .icon { width: 15px; height: 15px; flex-shrink: 0; transition: transform .15s ease; }
+.folder-open:hover { text-decoration: underline; text-underline-offset: 4px; }
+.folder-open:hover .icon { transform: translateX(3px); }
+.folder-pane-label { margin-top: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-strong); color: var(--ink-soft); font-size: 12px; font-weight: 700; line-height: 1.6; }
+.folder-pane-list > li { border-bottom: 1px solid var(--line); }
+.folder-pane-link { display: flex; align-items: center; gap: 12px; padding: 12px 10px; font-size: 15px; line-height: 1.6; }
+.folder-pane-link > .folder-icon { color: var(--muted); font-size: 18px; }
+.folder-pane-link:hover > .folder-icon { color: var(--link); }
+.folder-pane-link .folder-name { font-weight: 600; }
+/* Without JavaScript the name of a folder stands right above its pages, in its entry: once is enough to see. */
+html:not(.js) .folder-pane-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html:not(.js) .folder-pane-head { justify-content: flex-end; }
+/* With JavaScript one folder is open at a time. */
+.js .folder-item:not(.is-open) > .folder-pane { display: none; }
+.js .folder-item.is-open > .folder-entry { color: var(--link); background: var(--accent-soft); }
+
+@media (min-width: 861px) {
+  /* Side by side: the entries are rows of the first column, and the open
+     folder's pages fill the second, beside all of them. The row after the
+     last entry takes up what the pages are higher than the entries. */
+  .js .folder-browser { display: grid; grid-template-columns: minmax(0, 302px) minmax(0, 1fr); grid-template-rows: repeat(var(--folder-rows), auto) 1fr; column-gap: 44px; row-gap: 2px; align-items: start; }
+  .js .folder-item { display: contents; }
+  .js .folder-entry { grid-column: 1; }
+  .js .folder-pane { grid-column: 2; grid-row: 1 / -1; margin: 8px 0 0; }
+}
+@media (max-width: 860px) {
+  .folder-row { grid-template-columns: 24px minmax(0, 1fr); padding: 14px 10px; }
+  .folder-description { grid-column: 2; }
+  .folder-pane { margin-inline-start: 24px; }
+  /* The name of the folder stands right above, in its entry. */
+  .folder-pane-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .folder-pane-head { justify-content: flex-end; }
+}
+@media (forced-colors: active) {
+  .js .folder-item.is-open > .folder-entry { outline: 2px solid currentColor; outline-offset: -2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folder-row, .folder-entry, .folder-pane-link, .folder-open .icon { transition: none; }
+}

@@ -101,7 +101,7 @@ To add another language, add an entry under `languages` and matching translated 
 | File (`.en.md` / `.ja.md`) | What it shows |
 | --- | --- |
 | `content/_index` | The home page: `hero`, `specs`, `news`, `section`, `card-grid`, and the footer group labels |
-| `content/start` | A page with `layout: landing`: only its own text, across the full width |
+| `content/start` | A page with `layout: landing`: only its own text, across the full width, under the breadcrumbs |
 | `content/guides/` | An ordinary folder. Its folders become menu groups and its pages become links |
 | `content/guides/writing/readable-pages` | Headings, the table of contents, the five notes written as `> [!NOTE]`, two columns |
 | `content/guides/writing/components` | Cards, tabs, steps, checklists, a timeline, folded details, badges, icons, buttons |

@@ -3,13 +3,24 @@ A page that uses the whole width: "layout: landing" in the front matter of a
 page or of a folder's _index.md. It is written like the home page (home.html):
 only the text of the page is shown, built from Markdown and shortcodes
 (hero, section, card-grid, card, columns, specs …). The layout adds no
-breadcrumbs, banner, date, table of contents, list of pages or previous/next
-links. Write the title with the hero shortcode, or in the text ("# Title").
+banner, date, table of contents, list of pages or previous/next links. Write
+the title with the hero shortcode, or in the text ("# Title").
+
+The breadcrumbs are shown above the text, in the strip that every other page
+has above its banner (_partials/page-header.html): the page looks like the
+home page, but it is not the home page, and the breadcrumbs tell where it is
+and lead up from it (as in Notey 0.23). The home page has none, also when it
+names this layout.
 
 The file name has no kind in it (".page", ".section"), so that the layout
 applies to pages and to folders alike.
 */ -}}
 {{ define "main" }}
+{{- if not .IsHome }}
+<div class="page-breadcrumbs">
+  <div class="container">{{ partial "breadcrumbs.html" . }}</div>
+</div>
+{{- end }}
 <div class="lp">
   <div class="prose lp-content">
     {{ partial "render-content.html" . }}

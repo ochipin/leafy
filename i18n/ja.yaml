@@ -3,6 +3,14 @@ leafy_main_navigation:
   other: "メインメニュー"
 leafy_toggle_menu:
   other: "{{ .Title }}のメニューを開閉"
+leafy_menu_overview:
+  other: "{{ .Title }}の一覧を見る"
+leafy_pages_count:
+  other: "{{ .Count }}件"
+leafy_folder_contents:
+  other: "この中の記事"
+leafy_folder_open:
+  other: "一覧ページを開く"
 leafy_language:
   other: "言語"
 leafy_site_policies:

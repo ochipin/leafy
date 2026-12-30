@@ -7,6 +7,12 @@
 //
 //   - the page has no banner and no table of contents and uses the width of
 //     the home page; an ordinary page beside it keeps its banner;
+//   - the breadcrumbs stand in the strip between the header and the text, as
+//     on an ordinary page, and start where the text starts; a click on one of
+//     them opens that page. On a page that starts with the hero, the hero
+//     follows the strip as the banner of an ordinary page does. The home page
+//     has none. Their words can be read on the strip (4.5:1 or more), and the
+//     page itself stands out from the links (as in Notey 0.23);
 //   - the icon, the heading and the link of a band stand on one line, the link
 //     at the right end, and the band is painted in another color than the page;
 //   - the cards of a row are equally high, and their buttons stand at the
@@ -71,6 +77,8 @@ write('inner.md', 'title: Inner', 'Inner.');
 write('more.md', 'title: More', 'More.');
 write('docs/_index.md', 'title: Docs', '');
 write('docs/one.md', 'title: One', '## Part\n\nOne.');
+// A page with the layout in a folder, which starts with the hero.
+write('docs/gate.md', 'title: Gate\nlayout: landing', '{{< hero >}}\n{{< actions >}}\n{{< button href="/target/" primary=true >}}Start{{< /button >}}\n{{< /actions >}}\n{{< /hero >}}\n\nText of gate.');
 fs.writeFileSync(path.join(work, 'hugo.json'), JSON.stringify({
   baseURL: origin + '/', title: 'Landing', theme: path.basename(theme), themesDir: path.dirname(theme),
   params: { fonts: { google: false } }
@@ -108,10 +116,22 @@ const read = () => {
   const center = element => { const r = element.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   // On a narrow screen the menu of the header is there, hidden until the menu button opens it.
   const shown = element => !!element && getComputedStyle(element).display !== 'none' && getComputedStyle(element).visibility !== 'hidden' && element.getClientRects().length > 0;
+  const content = document.querySelector('.lp-content') || document.querySelector('.prose');
+  const crumbs = document.querySelector('.breadcrumbs'), hero = document.querySelector('.lp-hero'), banner = document.querySelector('.page-banner');
   return {
-    banner: shown(document.querySelector('.page-banner')), menu: shown(document.querySelector('#site-navigation')), toc: shown(document.querySelector('.article-toc')),
+    banner: shown(banner), menu: shown(document.querySelector('#site-navigation')), toc: shown(document.querySelector('.article-toc')),
     width: document.documentElement.clientWidth, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    content: box(document.querySelector('.lp-content') || document.querySelector('.prose')),
+    content: box(content), first: box(content.firstElementChild), header: box(document.querySelector('.site-header')),
+    hero: hero ? box(hero) : null, bannerBox: banner ? box(banner) : null,
+    // The breadcrumbs: the strip over the width of the window, and the words in it.
+    crumbs: crumbs && shown(crumbs) ? {
+      box: box(crumbs), strip: box(crumbs.closest('.page-breadcrumbs')), color: behind(crumbs).join(','),
+      items: [...crumbs.querySelectorAll('li')].map(item => item.textContent.trim()),
+      links: [...crumbs.querySelectorAll('a')].map(link => ({ href: link.getAttribute('href'), point: center(link) })),
+      contrast: Math.min(...[...crumbs.querySelectorAll('a, [aria-current]')].map(contrast)),
+      linkColors: [...new Set([...crumbs.querySelectorAll('a')].map(link => getComputedStyle(link).color))],
+      pageColor: getComputedStyle(crumbs.querySelector('[aria-current]')).color
+    } : null,
     page: behind(document.body).join(','),
     bands: [...document.querySelectorAll('.lp-head--band')].map(band => {
       const icon = band.querySelector('.lp-head-icon'), title = band.querySelector('h2'), more = band.querySelector('.lp-head-more');
@@ -192,6 +212,38 @@ const near = (a, b, about, tolerance = 1) => assert(Math.abs(a - b) <= tolerance
       const article = await open('/docs/one/');
       assert(article.banner && article.content.width < seen.content.width, 'An ordinary page keeps its banner and its narrower column');
       checks += 5;
+
+      // The breadcrumbs: in the strip between the header and the text, starting where the text starts.
+      assert(seen.crumbs, 'The page has its breadcrumbs');
+      assert.deepEqual(seen.crumbs.items, ['Home', 'Menu']);
+      near(seen.crumbs.strip.top, seen.header.bottom, 'The strip of the breadcrumbs follows the header');
+      assert(seen.crumbs.strip.left === 0 && seen.crumbs.strip.width === seen.width, 'The strip is as wide as the window ' + JSON.stringify(seen.crumbs.strip));
+      assert(seen.crumbs.strip.bottom <= seen.first.top && seen.first.top - seen.crumbs.strip.bottom <= 56, 'The text starts close below the breadcrumbs: ' + (seen.first.top - seen.crumbs.strip.bottom));
+      near(seen.crumbs.box.left, seen.content.left, 'The breadcrumbs start where the text starts');
+      // They look as on an ordinary page: the same strip, the same colors.
+      assert(article.crumbs && article.bannerBox, 'An ordinary page keeps its breadcrumbs above its banner');
+      near(article.bannerBox.top, article.crumbs.strip.bottom, 'The banner of an ordinary page follows the strip');
+      near(seen.crumbs.strip.height, article.crumbs.strip.height, 'The strip is as high as on an ordinary page');
+      near(seen.crumbs.box.left, article.crumbs.box.left, 'The breadcrumbs start where those of an ordinary page start');
+      assert.equal(seen.crumbs.color, article.crumbs.color, 'The strip has the color it has on an ordinary page');
+      // Small text needs 4.5:1 against what is behind it; the page itself stands out from the way to it.
+      for (const [name, crumbs] of [['a page with the layout', seen.crumbs], ['an ordinary page', article.crumbs]]) {
+        assert(crumbs.contrast >= 4.5, 'The breadcrumbs of ' + name + ' can be read: ' + crumbs.contrast);
+        assert(crumbs.linkColors.length === 1 && crumbs.linkColors[0] !== crumbs.pageColor, 'The page stands out from the links in the breadcrumbs of ' + name + ': ' + JSON.stringify([crumbs.linkColors, crumbs.pageColor]));
+      }
+      assert.equal(home.crumbs, null, 'The home page has no breadcrumbs');
+      // A page that starts with the hero: the hero follows the strip, and the breadcrumbs name the folder of the page.
+      let gate = await open('/docs/gate/');
+      assert.deepEqual(gate.crumbs.items, ['Home', 'Docs', 'Gate']);
+      assert(gate.hero, 'The page starts with the hero');
+      near(gate.crumbs.strip.top, gate.header.bottom, 'The strip follows the header above a hero');
+      near(gate.hero.top, gate.crumbs.strip.bottom, 'The hero follows the strip of the breadcrumbs');
+      near(gate.crumbs.box.left, seen.crumbs.box.left, 'The breadcrumbs start at the same place on every such page');
+      assert.deepEqual(gate.crumbs.links.map(link => link.href), ['/', '/docs/']);
+      assert.equal(await clickTo(gate.crumbs.links[1].point), '/docs/', 'A click on a folder in the breadcrumbs opens it');
+      gate = await open('/docs/gate/');
+      assert.equal(await clickTo(gate.crumbs.links[0].point), '/', 'A click on the home page in the breadcrumbs opens it');
+      checks += 24;
 
       // The bands.
       seen = await open();
@@ -306,6 +358,8 @@ const near = (a, b, about, tolerance = 1) => assert(Math.abs(a - b) <= tolerance
       assert.deepEqual(seen.grids.map(grid => grid.columns), [1, 1, 1], 'The cards stand below each other');
       assert(!seen.menu, 'The menu of the site is closed');
       for (const band of seen.bands) assert(band.box.right <= seen.width && (!band.more || band.more.right <= band.box.right), 'The band stays on the screen');
+      assert(seen.crumbs && seen.crumbs.box.right <= seen.width && seen.crumbs.strip.bottom <= seen.first.top, 'The breadcrumbs stay on the screen, above the text');
+      near(seen.crumbs.box.left, seen.content.left, 'The breadcrumbs start where the text starts on a narrow screen');
       for (const item of seen.grids.flatMap(grid => grid.cards)) near(item.button.right, item.box.right - item.padding[0] - 1, 'The button stands at the right on a narrow screen', 1.5);
       await page.click('.menu-toggle');
       await page.waitForTimeout(100);
@@ -316,7 +370,7 @@ const near = (a, b, about, tolerance = 1) => assert(Math.abs(a - b) <= tolerance
       });
       assert(drawer.open === 'true' && drawer.visible === 'visible' && drawer.display !== 'none' && drawer.left >= 0 && drawer.right <= drawer.width, 'The menu button opens the menu of the site ' + JSON.stringify(drawer));
       assert(drawer.links.includes('Docs'), 'The menu names the folders of the site ' + JSON.stringify(drawer.links));
-      checks += 6;
+      checks += 8;
 
       assert.deepEqual(errors, []);
       assert.deepEqual(missing, []);

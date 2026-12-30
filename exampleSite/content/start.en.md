@@ -13,7 +13,7 @@ params:
 
 # Where to begin
 
-Pick the entrance that matches what you want to do today. This page is written with `layout: landing`: it shows only its own text, across the full width.
+Pick the entrance that matches what you want to do today. This page is written with `layout: landing`: it shows only its own text, across the full width. Above the text stand only the breadcrumbs, which tell where the page is.
 
 {{< section title="Read" icon="book" variant="band" more="/guides/" moreText="All guides" >}}
 {{< card-grid >}}

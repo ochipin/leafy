@@ -65,26 +65,33 @@
   {{- $state.SetInMap "children" $parent (sort (sort $entries "name") "weight") -}}
 {{- end -}}
 
-{{- /* Immediate child sections form categories. Loose pages remain visible in
-  the root's default category, while deeper sections retain their nested links. */ -}}
+{{- /* The panel of a folder at the top of the menu (navigation/mega-menu.html).
+  What is directly in the folder is the second level of the menu. An entry
+  that holds nothing is a card (its icon, name and description); an entry that
+  holds pages is a column, which lists them: the third level. Nothing deeper
+  is listed. An entry of the third level that holds pages itself says how many
+  are directly in it ("count"): its own page is the place to find them, and
+  lists as many (_partials/folder/index.html). */ -}}
 {{- range index ($state.Get "children") "" -}}
   {{- $entry := . -}}
   {{- with index ($state.Get "children") $entry.id -}}
-    {{- $categories := slice -}}
-    {{- $loosePages := slice -}}
+    {{- $columns := slice -}}
+    {{- $cards := slice -}}
     {{- range . -}}
-      {{- if .page.IsSection -}}
-        {{- $links := index ($state.Get "children") .id | default slice -}}
-        {{- $categories = $categories | append (dict "id" .id "name" .name "icon" .icon "description" .description "weight" .weight "url" .url "page" .page "entries" $links) -}}
+      {{- $second := . -}}
+      {{- $links := slice -}}
+      {{- range index ($state.Get "children") $second.id -}}
+        {{- $count := len (index ($state.Get "children") .id | default slice) -}}
+        {{- $links = $links | append (dict "id" .id "name" .name "url" .url "page" .page "badge" .badge "count" $count) -}}
+      {{- end -}}
+      {{- if $links -}}
+        {{- $columns = $columns | append (dict "id" $second.id "name" $second.name "icon" $second.icon "url" $second.url "page" $second.page "badge" $second.badge "entries" $links) -}}
       {{- else -}}
-        {{- $loosePages = $loosePages | append . -}}
+        {{- $cards = $cards | append $second -}}
       {{- end -}}
     {{- end -}}
-    {{- with $loosePages -}}
-      {{- $categories = $categories | append (dict "id" $entry.id "name" $entry.name "icon" $entry.icon "weight" (index . 0).weight "entries" .) -}}
-    {{- end -}}
     {{- $panelID := printf "navigation-%s" (substr (crypto.SHA256 (printf "%s:%s" $language $entry.id)) 0 12) -}}
-    {{- $state.SetInMap "panels" $entry.id (dict "id" $panelID "groups" (sort (sort $categories "name") "weight")) -}}
+    {{- $state.SetInMap "panels" $entry.id (dict "id" $panelID "columns" $columns "cards" $cards) -}}
   {{- end -}}
 {{- end -}}
 

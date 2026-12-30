@@ -9,8 +9,10 @@
   {{- if isset $values "weight" }}{{ $weight = int $values.weight }}{{ end -}}
   {{- $description := $page.Description -}}
   {{- if isset $values "description" }}{{ $description = $values.description }}{{ end -}}
-  {{- $overview := $page.LinkTitle -}}
-  {{- if isset $values "overview" }}{{ $overview = $values.overview }}{{ end -}}
+  {{- /* The words of the link to the folder's own page in its panel. Not set:
+    the theme's own words (navigation/mega-menu.html); "": no link. */ -}}
+  {{- $overview := false -}}
+  {{- if isset $values "overview" }}{{ $overview = string ($values.overview | default "") }}{{ end -}}
   {{- $id := $page.Path -}}
   {{- $icon := $values.icon | default $page.Params.icon | default (cond $page.IsSection "book" "docs") -}}
   {{- $entry := dict "id" $id "name" ($values.name | default $page.LinkTitle) "weight" $weight "url" $page.RelPermalink "page" $page "parent" .Parent "overview" $overview "description" $description "icon" $icon "badge" ($page.Params.badge | default "") "expand" $settings.expand -}}

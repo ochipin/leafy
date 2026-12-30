@@ -3,6 +3,15 @@ leafy_main_navigation:
   other: "Main navigation"
 leafy_toggle_menu:
   other: "Toggle {{ .Title }} menu"
+leafy_menu_overview:
+  other: "{{ .Title }} overview"
+leafy_pages_count:
+  one: "{{ .Count }} page"
+  other: "{{ .Count }} pages"
+leafy_folder_contents:
+  other: "In this folder"
+leafy_folder_open:
+  other: "Open the list page"
 leafy_language:
   other: "Language"
 leafy_site_policies:

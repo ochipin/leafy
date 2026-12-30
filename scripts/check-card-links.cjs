@@ -16,7 +16,9 @@
 //     its button opens the page;
 //   - the card can be reached with the keyboard and shows where the focus is;
 //   - a card without a title still has a link with a name;
-//   - a card without href, and the cards of a section's list, are as before.
+//   - a card without href is as before; the rows of a folder's list are one
+//     link each, which covers the row (check-folder.py and check-folder.cjs
+//     look at that list).
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -213,11 +215,12 @@ const readLists = () => [...document.querySelectorAll('.cards > *, .lp-features 
     assert.equal(ring, 'solid 3px', 'A card with the focus has an outline');
     checks += 2;
 
-    // A folder lists its pages as cards that are links: one link each, which covers the card.
+    // A folder lists its pages as rows, not as cards: one link each, which is the whole row.
     await page.goto(origin + '/docs/');
-    const listed = await page.evaluate(() => [...document.querySelectorAll('.card--link')].map(box => [box.tagName, box.querySelector('a.card-cover')?.getAttribute('href'), box.querySelectorAll('a').length]));
-    assert.deepEqual(listed, [['ARTICLE', '/docs/one/', 1]]);
-    assert.equal(await clickTo(await page.evaluate(() => { const r = document.querySelector('.card--link .card-body, .card--link').getBoundingClientRect(); return [r.left + r.width / 2, r.bottom - 6]; })), '/docs/one/', 'A click on the text of a listed card opens its page');
+    const listed = await page.evaluate(() => [...document.querySelectorAll('.folder-list > li')].map(row => [row.firstElementChild.tagName, row.querySelector('a.folder-row')?.getAttribute('href'), row.querySelectorAll('a').length]));
+    assert.deepEqual(listed, [['A', '/docs/one/', 1]]);
+    assert.equal(await page.locator('.card--link').count(), 0, 'A folder lists no cards');
+    assert.equal(await clickTo(await page.evaluate(() => { const r = document.querySelector('.folder-row').getBoundingClientRect(); return [r.right - 12, r.bottom - 6]; })), '/docs/one/', 'A click at the end of a row opens its page');
     checks++;
 
     // Lists inside cards: a click on the title, an item, its bullet, a badge or a heading opens the

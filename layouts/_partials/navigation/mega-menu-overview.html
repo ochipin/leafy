@@ -1,0 +1,6 @@
+{{- /* The link from a panel of the menu to the folder's own page.
+
+  Page   the page being written
+  Entry  the folder
+  Words  the words of the link */ -}}
+<a class="mega-menu-overview" href="{{ .Entry.url }}"{{ if .Entry.page.Eq .Page }} aria-current="page"{{ end }}><span>{{ .Words }}</span>{{ partial "icon.html" "arrow" }}</a>

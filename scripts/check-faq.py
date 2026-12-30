@@ -273,14 +273,17 @@ def check_site(name, languages):
             assert back.attrs.get("href") == root + "/faq/" and back.text() == words["back"] % title, "%s: way back from a question: %r" % (label, back.text())
             assert "<b>&amp; more</b>" not in raw and "<b>& more</b>" not in raw, label + ": the title of the folder is written as HTML on a question's page"
 
-            # ---- The header's menu of the FAQ folder: the kinds and the folders below them, and no question
-            folders = [root + "/faq/alpha/", root + "/faq/beta/", root + "/faq/empty/"]
+            # ---- The header's menu of the FAQ folder: the kinds and the folders below them, and no question.
+            # A kind that holds a folder is a column, which lists it; the other kinds are cards below the columns.
             for file in (public / "faq" / "index.html", public / "faq" / "alpha" / "zz-divider" / "index.html", public / "faq" / "beta" / "index.html"):
                 entry = menu_of(page(file), root + "/faq/")
-                kinds = entry.find("a", "mega-menu-category-link")
-                assert hrefs(kinds) == folders, "%s: menu %r" % (label, hrefs(kinds))
-                assert [a.text() for a in kinds] == ["Alpha" + mark, "Beta" + mark, "Empty" + mark], "%s: menu labels %r" % (label, [a.text() for a in kinds])
-                below = hrefs(entry.find("a", "mega-menu-link"))
+                columns = entry.find("a", "mega-menu-category-link")
+                assert hrefs(columns) == [root + "/faq/beta/"], "%s: the columns of the menu are %r" % (label, hrefs(columns))
+                assert [a.text() for a in columns] == ["Beta" + mark], "%s: menu labels %r" % (label, [a.text() for a in columns])
+                cards = entry.find("a", "mega-menu-card")
+                assert hrefs(cards) == [root + "/faq/alpha/", root + "/faq/empty/"], "%s: the cards of the menu are %r" % (label, hrefs(cards))
+                assert [a.one("span", "mega-menu-name").text() for a in cards] == ["Alpha" + mark, "Empty" + mark], "%s: menu labels of the cards" % label
+                below = hrefs([a for a in entry.find("a", "mega-menu-link") if a not in cards])
                 assert below == [root + "/faq/beta/deep/"], "%s: the menu lists %r below the kinds" % (label, below)
             marked = menu_of(page(public / "faq" / "alpha" / "zz-divider" / "index.html"), root + "/faq/").one("a", "nav-parent-link")
             assert "is-current" in marked.classes(), label + ": the FAQ folder of the question is not marked in the menu"
@@ -291,7 +294,7 @@ def check_site(name, languages):
             assert side == [root + "/guides/first/", root + "/guides/mistake/"], "%s: guides menu %r" % (label, side)
             assert guide.find("aside", "article-toc"), label + ": an ordinary page lost its table of contents"
             assert not guide.find("p", "faq-back"), label + ": an ordinary page got the way back to the FAQ"
-            assert page(public / "guides" / "index.html").find("div", "cards"), label + ": an ordinary folder lost its cards"
+            assert page(public / "guides" / "index.html").find("ul", "folder-list"), label + ": an ordinary folder lost the list of its pages"
             mistake = page(public / "guides" / "mistake" / "index.html").one("article", "doc")
             assert "faq" not in mistake.classes() and "Still a page." in mistake.text(), label + ": a page asking for the faq layout"
         ok = True
