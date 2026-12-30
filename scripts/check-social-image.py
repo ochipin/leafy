@@ -337,7 +337,7 @@ def check_editions(temporary, theme, hugo):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--hugo", default=os.environ.get("LEAFY_HUGO", "hugo"), help="Hugo executable (0.166.0 or newer)")
+    parser.add_argument("--hugo", default=os.environ.get("LEAFY_HUGO", "hugo"), help="Hugo executable (0.173.0 or newer)")
     args = parser.parse_args()
     hugo = shutil.which(args.hugo)
     if not hugo:

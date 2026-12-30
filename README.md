@@ -4,7 +4,7 @@
 
 [Notey](https://github.com/ochipin/notey) の兄弟にあたるテーマです。デスクトップアプリ [HuPongo](#hupongoで使う) に対応し、記事の書き方（Shortcodes・レイアウト・フロントマター）はHuPongoの標準テーマNoteyと同じです。名前は、本のページを指す leaf から取りました。
 
-**Hugo 0.166.0以上のStandard版**で動作します。SassもNode.jsも不要で、検索の索引もHugoのビルドだけで作ります。言語の構成にはHugo標準の多言語機能を使い、共通UIの翻訳辞書は日本語と英語を同梱しています。
+**Hugo 0.173.0以上のStandard版**で動作します。SassもNode.jsも不要で、検索の索引もHugoのビルドだけで作ります。言語の構成にはHugo標準の多言語機能を使い、共通UIの翻訳辞書は日本語と英語を同梱しています。
 
 ## はじめる
 
@@ -49,7 +49,7 @@ Hugoは、テーマの設定ファイルにある `markup` をサイトへ引き
 | `markup.goldmark.extensions.passthrough` | `\(...\)`・`\[...\]`・`$$...$$` の数式を変換せず、書いた文字のまま表示します。`math` のコードフェンスは設定なしでも使えます |
 | `markup.goldmark.renderer.unsafe: true` | 本文に書いたHTML（`<u>`・`<kbd>`・`<br>` など）を出力しません |
 
-`parser.autoHeadingIDType: github` は、日本語の見出しにも読めるIDを付けるための指定です。コードの配色・行番号はテーマのコードブロックが自分で指定するため、`markup.highlight` の設定は不要です。
+`parser.autoHeadingIDType: github` は、日本語の見出しにも読めるIDを付けるための指定です。コードの配色はテーマのコードブロックが自分で指定するため、`markup.highlight` の設定は不要です。すべてのコードブロックに行番号を表示したい場合だけ、`markup.highlight.lineNos: true` を記述します（下の「記事・目次・コード」を参照）。
 
 ## HuPongoで使う
 
@@ -417,9 +417,28 @@ print(f"Hello, {name}!")
 ```
 ````
 
-行番号と言語、コピーボタンを表示します。行番号は本文と区切った固定幅の欄に表示し、コピーには含めません。`linenos=false` で行番号を省略できます。構文ハイライトはビルド時に行います。[コードの実例](exampleSite/content/guides/writing/code-examples.ja.md)
+言語とコピーボタンを表示します。構文ハイライトはビルド時に行います。[コードの実例](exampleSite/content/guides/writing/code-examples.ja.md)
 
-`anchorlinenos=true lineanchors="sample-"` を指定すると、行番号がリンクになります。`#sample--3` のようなURLで開いた行を強調表示します。同じページに複数のコードブロックがある場合は、`lineanchors` をそれぞれ異なる値にしてください。
+行番号は、指定したコードブロックにだけ表示します。
+
+````markdown
+```sh {linenos=table}
+hugo server
+```
+````
+
+| 指定 | 行番号 |
+| --- | --- |
+| なし | 表示しない |
+| `linenos=table`・`linenos=inline`・`linenos=true` | 表示する。どの値でも、本文と区切った固定幅の欄に表示し、コピーには含めない |
+| `linenos=false` | 表示しない |
+| `linenostart=9` | 最初の行の番号（行番号を表示する場合） |
+
+HuPongoのコードの設定画面は、`linenos=table linenumbersintable=true linenostart=1 hl_lines="" tabwidth=4 lineanchors="code-1" anchorlinenos=true` のように、すべての項目を書き出します。行番号を表示するかどうかは、この中の `linenos` で決まります。
+
+サイトの設定ファイルに `markup.highlight.lineNos: true` を記述すると、指定のないコードブロックにも行番号を表示します。その場合も、`linenos=false` を指定したコードブロックには表示しません。
+
+`linenos=table anchorlinenos=true lineanchors="sample-"` を指定すると、行番号がリンクになります（行番号を表示しないコードブロックでは、リンクも付きません）。`#sample--3` のようなURLで開いた行を強調表示します。同じページに複数のコードブロックがある場合は、`lineanchors` をそれぞれ異なる値にしてください。
 
 記事の下には、前後のページへのリンクを表示します。順序は、サイトの一番上のフォルダごとに、メニューと同じ並びでたどります。`params.editURL` を設定すると「このページを編集」のリンクも表示します。
 

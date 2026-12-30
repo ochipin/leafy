@@ -21,7 +21,7 @@ and with Goldmark's default (unsafe=false) Hugo dropped it with a warning. The
 site of this check uses that default and stops at warnings; every badge and
 icon must stand in its line, and nothing of the marks may be left.
 
-Requires Python 3 and Hugo 0.166.0 or later. Set LEAFY_HUGO to select Hugo.
+Requires Python 3 and Hugo 0.173.0 or later. Set LEAFY_HUGO to select Hugo.
 Uses only local files and Python's standard library; no browser or packages.
 """
 

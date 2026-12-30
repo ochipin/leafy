@@ -68,6 +68,7 @@ async function main() {
         assert.equal(await page.locator(".math--error").count(), 1);
         assert.equal(await page.locator("pre.mermaid").count(), 3, "Nested fenced examples must stay literal");
         assert.match(await page.locator(".code-block").last().locator("template.code-source").evaluate(el => el.content.textContent), /{{< card >}}Literal shortcode{{< \/card >}}/);
+        assert.deepEqual(await page.locator(".code-block").evaluateAll(blocks => blocks.map(block => block.querySelectorAll(".ln").length)), [3, 2, 0, 0, 0], "Only the code blocks that ask for line numbers (linenos) show them");
         if (javascript) {
           await page.waitForFunction(() => [...document.querySelectorAll("pre.mermaid")].every(el => ["ready", "error"].includes(el.dataset.renderState)));
           assert.equal(await page.locator('pre.mermaid[data-render-state="ready"] svg').count(), 2, "Invalid diagram must not stop later valid diagrams");
@@ -101,12 +102,15 @@ async function main() {
             overflow: document.documentElement.scrollWidth > innerWidth + 1,
             inline: [...document.querySelectorAll(".math--inline")].map(el => ({ display: getComputedStyle(el).display, x: getComputedStyle(el).overflowX, y: getComputedStyle(el).overflowY })),
             scrolls: [...document.querySelectorAll(".code-body")].some(el => el.scrollWidth > el.clientWidth),
-            gap: (() => { const line = document.getElementById("sample--1").closest(".line"); return line.querySelector(".cl").getBoundingClientRect().left - line.querySelector(".ln").getBoundingClientRect().right; })()
+            gap: (() => { const line = document.getElementById("sample--1").closest(".line"); return line.querySelector(".cl").getBoundingClientRect().left - line.querySelector(".ln").getBoundingClientRect().right; })(),
+            // A block without line numbers: how far its text starts from the left edge of the block.
+            plain: [...document.querySelectorAll(".code-block")].filter(block => !block.querySelector(".ln")).map(block => { const range = document.createRange(); range.selectNodeContents(block.querySelector(".cl")); return Math.round(range.getBoundingClientRect().left - block.querySelector(".code-body").getBoundingClientRect().left); })
           }));
           assert(!state.overflow, `${language}/${javascript}/${width}: page overflow`);
           assert(state.inline.every(item => item.display === "inline" && item.x === "visible" && item.y === "visible"), "Inline math must not have scrollbars");
           assert(state.scrolls, "Long code must scroll locally");
           assert(state.gap >= 0, "Code text must not overlap the line-number gutter");
+          assert(state.plain.length === 3 && state.plain.every(left => left >= 12 && left <= 24), "Code without line numbers starts at the padding of the block: " + state.plain);
         }
       }
       assert.deepEqual(external, [], "All fonts, diagram chunks, and styles must load locally");

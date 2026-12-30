@@ -25,7 +25,7 @@ for name, count in sorted(counts.items()):
 
 The program reports how many times each label appears. It does not tell you why a pattern exists; that is a question for the next observation.
 
-```text {filename="output.txt" linenos=false}
+```text {filename="output.txt"}
 bird: 3
 cloud: 1
 leaf: 2
@@ -44,19 +44,19 @@ print(normalized)
 > [!NOTE] Keep examples reproducible
 > Record the input and the expected result. Another reader should be able to repeat the example and compare what happens.
 
-## Link to a specific line
+## Show line numbers and link to a line
 
-Give each code block a unique `lineanchors` prefix and set `anchorlinenos=true`. [Open line 3](#sample--3) to highlight the whole line. Changing the fragment clears the previous selection; `hl_lines` still works independently.
+Line numbers are shown only in a code block that asks for them with `linenos=table`. To turn the numbers into links, give each code block a unique `lineanchors` prefix and set `anchorlinenos=true`. [Open line 3](#sample--3) to highlight the whole line. Changing the fragment clears the previous selection; `hl_lines` still works independently.
 
 ````markdown
-```python {anchorlinenos=true lineanchors="sample-"}
+```python {linenos=table anchorlinenos=true lineanchors="sample-"}
 name = "Cloud"
 normalized = name.lower()
 print(normalized)
 ```
 ````
 
-```python {filename="line-links.py" anchorlinenos=true lineanchors="sample-"}
+```python {filename="line-links.py" linenos=table anchorlinenos=true lineanchors="sample-"}
 name = "Cloud"
 normalized = name.lower()
 print(normalized)

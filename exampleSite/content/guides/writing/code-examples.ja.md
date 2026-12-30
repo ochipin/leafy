@@ -25,7 +25,7 @@ for name, count in sorted(counts.items()):
 
 このプログラムは、それぞれの名前が何回現れるかを表示します。なぜその傾向があるのかまでは分かりません。それは、次の観察で考えることです。
 
-```text {filename="output.txt" linenos=false}
+```text {filename="output.txt"}
 bird: 3
 cloud: 1
 leaf: 2
@@ -44,19 +44,19 @@ print(normalized)
 > [!NOTE] 同じ結果を確かめられる例にする
 > 入力と期待する結果を記録しましょう。ほかの人が同じ例を実行し、結果を比べられるようにします。
 
-## コードの特定の行へリンクする
+## 行番号を表示し、特定の行へリンクする
 
-コードブロックごとに異なる `lineanchors` を指定し、`anchorlinenos=true` を付けます。[3行目へ移動](#sample--3)すると、その行全体が強調されます。別の行へ移動すると強調も切り替わり、`hl_lines` による強調はそのまま残ります。
+行番号は、`linenos=table` を指定したコードブロックにだけ表示します。行番号をリンクにするには、コードブロックごとに異なる `lineanchors` を指定し、`anchorlinenos=true` を付けます。[3行目へ移動](#sample--3)すると、その行全体が強調されます。別の行へ移動すると強調も切り替わり、`hl_lines` による強調はそのまま残ります。
 
 ````markdown
-```python {anchorlinenos=true lineanchors="sample-"}
+```python {linenos=table anchorlinenos=true lineanchors="sample-"}
 name = "Cloud"
 normalized = name.lower()
 print(normalized)
 ```
 ````
 
-```python {filename="line-links.py" anchorlinenos=true lineanchors="sample-"}
+```python {filename="line-links.py" linenos=table anchorlinenos=true lineanchors="sample-"}
 name = "Cloud"
 normalized = name.lower()
 print(normalized)

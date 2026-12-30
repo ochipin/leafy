@@ -21,7 +21,7 @@ sites and reads the generated HTML:
     written as text, not as HTML;
   - params.news.newDays / newBy change what "NEW" counts from.
 
-Requires Python 3 and Hugo 0.166.0 or later. Set LEAFY_HUGO to select Hugo.
+Requires Python 3 and Hugo 0.173.0 or later. Set LEAFY_HUGO to select Hugo.
 Uses only local files and Python's standard library; no browser or packages.
 Whether "NEW" is shown is decided in the browser (assets/js/main.js) and is
 not covered here.

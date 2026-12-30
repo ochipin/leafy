@@ -31,7 +31,7 @@ reads the generated HTML:
 How the panel looks and what a click does is the browser's part:
 check-menu.cjs.
 
-Requires Python 3 and Hugo 0.166.0 or later. Set LEAFY_HUGO to select Hugo.
+Requires Python 3 and Hugo 0.173.0 or later. Set LEAFY_HUGO to select Hugo.
 Uses only local files and Python's standard library; no browser or packages.
 """
 

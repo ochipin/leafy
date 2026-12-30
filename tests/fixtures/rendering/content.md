@@ -30,19 +30,19 @@ A nested formula: \(\sqrt{9} = 3\).
 
 [Line three](#sample--3) / [Line one](#sample--1) / [Ordinary heading](#mathematics) / [Unicode anchor](#日本語-10)
 
-```python {filename="sample.py" anchorlinenos=true lineanchors="sample-" hl_lines=[2]}
+```python {filename="sample.py" linenos=table anchorlinenos=true lineanchors="sample-" hl_lines=[2]}
 first = 1
 second = first + 1
 print(second)
 ```
 
-```text {anchorlinenos=true lineanchors="日本語" linenostart=9}
+```text {linenos=table anchorlinenos=true lineanchors="日本語" linenostart=9}
 line nine
 line ten
 ```
 
 ```text {linenos=false}
-Numbers are explicitly disabled.
+Numbers are explicitly disabled, and a block that asks for nothing has none either.
 ```
 
 ```text

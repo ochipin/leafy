@@ -21,7 +21,7 @@ builds small sites and reads the generated HTML:
     inside another shortcode;
   - showing the page's summary elsewhere does not add the events twice.
 
-Requires Python 3 and Hugo 0.166.0 or later. Set LEAFY_HUGO to select Hugo.
+Requires Python 3 and Hugo 0.173.0 or later. Set LEAFY_HUGO to select Hugo.
 Uses only local files and Python's standard library; no browser or packages.
 """
 

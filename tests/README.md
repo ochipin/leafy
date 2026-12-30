@@ -3,7 +3,7 @@
 テーマの通常利用にテスト環境は不要です。以下は開発時の確認用です。
 すべて一時ディレクトリにサイトを生成し、テーマや `exampleSite` の内容を変更しません。
 
-必要な環境は Hugo 0.166.0 以上と Python 3 です。ブラウザーテスト（`.cjs`）には
+必要な環境は Hugo 0.173.0 以上と Python 3 です。ブラウザーテスト（`.cjs`）には
 Node.js、Playwright（`playwright` または `playwright-core`）と Chromium も必要です。
 スクリプトによる自動インストールやダウンロードは行いません。
 
@@ -20,6 +20,7 @@ for f in scripts/check-*.cjs; do node "$f" || break; done
 | --- | --- |
 | `check-hupongo.py` | HuPongoが読む情報。Shortcodes先頭の説明と `@param`、`hupongo/shortcodes/*.yaml` の `usage`・`snippet`、見本画像の幅、`hupongo/layouts/*.yaml` とレイアウトの対応、英語の説明 `hupongo/i18n/en.yaml`（すべての説明・引数・使い方・書き出し・レイアウトに英語があること、テーマに無いものやHuPongoが読まない項目が無いこと、日本語が残っていないこと、使い方の中のShortcodesの並びがもとと同じこと）、`theme.toml` の名前と版、サンプルの記事が全言語にそろっていること、同梱のアイコン `static/favicon.png`（Hugoは不要） |
 | `check-alerts.py` | `> [!NOTE]` などの囲み。5種類の色・アイコン・見出し、リスト・カード・タブ・手順・タイムラインの中での表示 |
+| `check-code.py` | コードブロックの行番号。指定が無ければ表示しないこと、`linenos`（`table`・`inline`・`true`・`false`）と `linenostart`、HuPongoが書き出す全項目の形、サイトの `markup.highlight.lineNos`、行番号のリンク（`anchorlinenos`・`lineanchors`）、`hl_lines`、表やインラインの色指定にならないこと、コピーする文字に番号が入らないこと |
 | `check-card.py` | `card` のアイコンと見出しの有無、ホーム向けの `variant`、1行に複数のバッジやアイコン |
 | `check-timeline.py` | `timeline`・`event` の並べ替え、最新の1件、状態の色、折りたたみ |
 | `check-menu.py` | ヘッダーのメニューのパネル。2階層目のカードと列、3階層目の名前、その下をまとめる件数（言語ごとの言葉）、`navigation.main` の `false`・`expand`・`overview`、開いているページとそこまでの道筋の印 |

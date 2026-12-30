@@ -24,7 +24,7 @@ Open the address printed by Hugo for English, or append `ja/` to open Japanese (
 hugo
 ```
 
-Hugo alone builds every page, renders math, writes the search index, and publishes the bundled fonts, icons, Mermaid, and MiniSearch. Node.js is not required. Use the Hugo version required by the theme; this example was checked with Hugo 0.166.0, 0.168.0, and 0.173.2.
+Hugo alone builds every page, renders math, writes the search index, and publishes the bundled fonts, icons, Mermaid, and MiniSearch. Node.js is not required. Use the Hugo version required by the theme; this example was checked with Hugo 0.173.0 and 0.173.2.
 
 ## Settings the site must carry
 

@@ -19,7 +19,7 @@ check builds small sites and reads the generated HTML:
     after the folder, with the title written as text, not as HTML;
   - a page that asks for the faq layout by mistake is still a page.
 
-Requires Python 3 and Hugo 0.166.0 or later. Set LEAFY_HUGO to select Hugo.
+Requires Python 3 and Hugo 0.173.0 or later. Set LEAFY_HUGO to select Hugo.
 Uses only local files and Python's standard library; no browser or packages.
 """
 

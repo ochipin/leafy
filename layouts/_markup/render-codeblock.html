@@ -17,13 +17,15 @@
 {{- /* The name shown for a language can be chosen by the site (params.codeLabels: sh: Shell). */ -}}
 {{- $label := $language -}}
 {{- with site.Params.codeLabels }}{{ with index . (lower $language) }}{{ $label = . }}{{ end }}{{ end -}}
-{{- /* HighlightCodeBlock already reads .Options. Passing them back would parse
+{{- /* Line numbers are shown only where they are asked for, by Hugo's own rule:
+  "linenos" on the block (table, inline or true), or markup.highlight.lineNos
+  of the site for every block ("linenos=false" on a block still turns them
+  off). Either way they are written inside the lines, never as a table: the
+  styles, the links to a line and the copy button count on that.
+
+  HighlightCodeBlock already reads .Options. Passing them back would parse
   normalized hl_lines ranges twice, so supply only the required overrides. */ -}}
-{{- $lineNumbers := "inline" -}}
-{{- range $name, $value := .Options -}}
-  {{- if and (eq (lower $name) "linenos") (eq (lower (printf "%v" $value)) "false") }}{{ $lineNumbers = false }}{{ end -}}
-{{- end -}}
-{{- $options := dict "linenos" $lineNumbers "linenumbersintable" false "noclasses" false "guesssyntax" false "hl_inline" false "type" $language "code" .Inner -}}
+{{- $options := dict "linenumbersintable" false "noclasses" false "guesssyntax" false "hl_inline" false "type" $language "code" .Inner -}}
 {{- $highlighted := transform.HighlightCodeBlock . $options -}}
 {{- $code := $highlighted.Inner -}}
 <div class="code-block" data-language="{{ .Page.Language.Locale }}" data-copied="{{ partial "i18n.html" (dict "Page" .Page "Key" "leafy_copied") }}" data-copy-success="{{ partial "i18n.html" (dict "Page" .Page "Key" "leafy_copy_success") }}" data-copy-select="{{ partial "i18n.html" (dict "Page" .Page "Key" "leafy_copy_select") }}" data-copy-failed="{{ partial "i18n.html" (dict "Page" .Page "Key" "leafy_copy_failed") }}"{{ with .Attributes.id }} id="{{ . }}"{{ end }}>
