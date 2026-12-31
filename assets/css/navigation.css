@@ -1,7 +1,7 @@
 /* The desktop panel is positioned against the full-width sticky header.
    Native details/summary remains usable without JavaScript. */
 .site-header :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
-.nav-item { display: flex; align-items: center; }
+.nav-item { display: flex; align-items: center; flex: none; }
 .nav-parent-link { position: relative; border-radius: 4px 0 0 4px; }
 .nav-parent-link:hover { text-decoration: none; color: var(--link); }
 .nav-dropdown > summary { position: relative; width: 28px; justify-content: center; border-radius: 0 4px 4px 0; }
@@ -56,7 +56,18 @@
 /* How many pages an entry of the third level holds: they are listed on its own page. */
 .mega-menu-count { flex-shrink: 0; padding: 0 9px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1.8; white-space: nowrap; }
 .mega-menu-columns + .mega-menu-cards { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
-@media (max-width: 1050px) {
+/* A narrow window that still shows the menu bar: the heading goes above the entries. */
+@media (max-width: 900px) {
+  .mega-menu-inner { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 22px 28px; }
+  .mega-menu-heading { padding: 0 var(--mega-pad); }
+  .mega-menu-heading h2 { font-size: 20px; }
+  .mega-menu-heading .mega-menu-overview { margin-top: 10px; }
+}
+/* A finger needs more room than the narrow arrow beside an entry gives it. */
+@media (pointer: coarse) {
+  .nav-dropdown > summary { width: 40px; }
+}
+@media (max-width: 600px) {
   .nav-item { display: block; position: relative; }
   .nav-parent-link { margin-inline-end: 44px; border-radius: 4px; }
   .nav-dropdown > summary { position: absolute; inset-block-start: 0; inset-inline-end: 0; width: 44px; min-height: 48px; border-radius: 4px; }

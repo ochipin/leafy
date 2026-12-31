@@ -21,10 +21,17 @@
 
 {{- /* Collect explicit roots and footer entries in the one site-wide pass. An
   excluded or collapsed ancestor must also block descendants from becoming roots. */ -}}
+{{- /* A page at the top of the site that the site names in Hugo's own menu
+  (menus.main) is written there, after the folders and the other pages
+  (_partials/header.html), and not a second time here. */ -}}
+{{- $named := dict -}}
+{{- range site.Menus.main -}}
+  {{- with .Page }}{{ $named = merge $named (dict .Path true) }}{{ end -}}
+{{- end -}}
 {{- range site.Pages -}}
   {{- $page := . -}}
   {{- $settings := partial "navigation/settings.html" $page -}}
-  {{- if $settings.root -}}
+  {{- if and $settings.root (or (not $page.IsPage) (not (isset $named $page.Path))) -}}
     {{- $state.SetInMap "explicit" $page.Path (dict "page" $page "settings" $settings) -}}
   {{- end -}}
   {{- if eq (partial "page-language.html" $page) $language -}}
@@ -62,7 +69,7 @@
   {{- end -}}
 {{- end -}}
 {{- range $parent, $entries := $state.Get "children" -}}
-  {{- $state.SetInMap "children" $parent (sort (sort $entries "name") "weight") -}}
+  {{- $state.SetInMap "children" $parent (partial "navigation/order.html" $entries) -}}
 {{- end -}}
 
 {{- /* The panel of a folder at the top of the menu (navigation/mega-menu.html).
@@ -110,10 +117,10 @@
   {{- end -}}
 {{- end -}}
 {{- range $group, $entries := $state.Get "footer" -}}
-  {{- $state.SetInMap "footer" $group (sort (sort $entries "name") "weight") -}}
+  {{- $state.SetInMap "footer" $group (partial "navigation/order.html" $entries) -}}
 {{- end -}}
 {{- $groups := slice -}}
 {{- range $state.Get "groups" -}}
   {{- if ne .id "legal" }}{{ $groups = $groups | append . }}{{ end -}}
 {{- end -}}
-{{- return (dict "entries" ($state.Get "entries") "children" ($state.Get "children") "panels" ($state.Get "panels") "groups" (sort (sort $groups "name") "weight") "footer" ($state.Get "footer")) -}}
+{{- return (dict "entries" ($state.Get "entries") "children" ($state.Get "children") "panels" ($state.Get "panels") "groups" (partial "navigation/order.html" $groups) "footer" ($state.Get "footer")) -}}

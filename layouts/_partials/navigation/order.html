@@ -1,0 +1,10 @@
+{{- /* The order of the entries of a menu, the same as Hugo's order of pages:
+  by weight, and what has no weight (0) after everything that has one. Entries
+  of one weight stand in the order of their names. */ -}}
+{{- $ordered := slice -}}
+{{- $rest := slice -}}
+{{- range sort (sort . "name") "weight" -}}
+  {{- if .weight }}{{ $ordered = $ordered | append . }}{{ else }}{{ $rest = $rest | append . }}{{ end -}}
+{{- end -}}
+{{- range $rest }}{{ $ordered = $ordered | append . }}{{ end -}}
+{{- return $ordered -}}

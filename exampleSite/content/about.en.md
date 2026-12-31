@@ -4,7 +4,6 @@ description: A fictional independent publication for curious people.
 weight: 40
 params:
   navigation:
-    main: true
     footer:
       publication:
         weight: 20

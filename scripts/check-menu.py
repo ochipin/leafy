@@ -1,12 +1,21 @@
 #!/usr/bin/env python3
 """Check the panels of the header's menu (the mega menu).
 
-A folder at the top of the site is an entry of the header's menu. When it
-holds pages, it opens a panel: at the left its name and its description, at
-the right what is directly in it (the second level of the menu). This check
-builds small sites, in one language at the root and in two under /docs/, and
-reads the generated HTML:
+What stands directly in the site, a folder or a page, is an entry of the
+header's menu. A folder that holds pages opens a panel: at the left its name
+and its description, at the right what is directly in it (the second level
+of the menu). This check builds small sites, in one language at the root and
+in two under /docs/, and reads the generated HTML:
 
+  - a folder and a page at the top of the site are in the header without a
+    setting, in the order of their weights; "navigation.main: false" takes
+    one out, and a map gives an entry another name and another place. A page
+    further down stays where it is, whatever it says, and a page that the
+    site names in Hugo's own menu (menus.main) is written once, after the
+    others;
+  - the order is Hugo's order of pages, at the top, in a panel and in the
+    footer: by weight, and what has no weight after everything that has one,
+    in the order of the names;
   - an entry of the second level that holds nothing is a card: its icon, its
     name and its description. A folder with pages only shows nothing but
     cards, and the link to its own page follows them;
@@ -139,8 +148,8 @@ def fixture(work, languages):
         suffix = "" if lang == "ja" else "." + lang
         mark = "" if lang == "ja" else " " + lang
 
-        def put(file, title, weight=0, description="", params=None, _suffix=suffix, _mark=mark):
-            front = {"title": title + _mark, "weight": weight}
+        def put(file, title, weight=0, description="", params=None, front=None, _suffix=suffix, _mark=mark):
+            front = {"title": title + _mark, "weight": weight, **(front or {})}
             if description:
                 front["description"] = description + _mark
             if params:
@@ -177,15 +186,108 @@ def fixture(work, languages):
         put("deep/shut/inside.md", "Inside shut", 1)
         # The words of the link to the folder's own page.
         put("words/_index.md", "Words", 3, params=menu({"overview": "Custom words" + mark}))
-        put("words/a.md", "A of words", 1)
+        # A page further down that asks for the menu stays in its folder.
+        put("words/a.md", "A of words", 1, params=menu(True))
         put("silent/_index.md", "Silent", 4, params=menu({"overview": ""}))
         put("silent/a.md", "A of silent", 1)
         put("still/_index.md", "Still", 5, params=menu({"overview": ""}))
         put("still/in/_index.md", "In", 1)
         put("still/in/a.md", "A of still", 1)
-        # Entries without a panel: a folder that holds nothing, and a page added to the menu.
+        # Entries without a panel: a folder that holds nothing, and the pages at the top of the site.
+        # A page is in the menu without a setting. One has another name and another place there,
+        # one says what is the case anyway, one is taken out, and two stand in Hugo's own menu
+        # (one of them with a setting for this menu as well: it is still written once).
         put("bare/_index.md", "Bare", 6)
-        put("single.md", "Single", 7, params=menu(True))
+        put("single.md", "Single", 7)
+        put("tuned.md", "Tuned", 99, params=menu({"name": "Tuned name" + mark, "weight": 6}))
+        put("agreed.md", "Agreed", 8, params=menu(True))
+        put("gone.md", "Gone", 9, params=menu(False))
+        put("named.md", "Named", 1, front={"menus": {"main": {"weight": 5}}})
+        put("both.md", "Both", 2, params=menu(True), front={"menus": {"main": {"weight": 6}}})
+
+
+def check_order():
+    """The order of the entries: by weight, and what has no weight (or 0) last, by name."""
+    work = Path(tempfile.mkdtemp(prefix="leafy-menu-order-"))
+    checks = 0
+    try:
+        config = {
+            "baseURL": "https://leafy.test/", "title": "order", "theme": THEME.name, "themesDir": str(THEME.parent),
+            "disableKinds": ["taxonomy", "term", "RSS", "sitemap"], "params": {"fonts": {"google": False}},
+        }
+        (work / "hugo.json").write_text(json.dumps(config), encoding="utf-8")
+
+        def put(file, title, weight=None, params=None):
+            front = {"title": title}
+            if weight is not None:
+                front["weight"] = weight
+            if params:
+                front["params"] = params
+            write(work, file, front)
+
+        def foot(group, weight=None):
+            return {"navigation": {"footer": {group: {} if weight is None else {"weight": weight}}}}
+
+        put("_index.md", "Home", params={"navigation": {
+            "footerGroups": [{"id": "late", "name": "Late", "weight": 20}, {"id": "none", "name": "None"}, {"id": "first", "name": "First", "weight": 10}, {"id": "also", "name": "Also none"}],
+            "externalLinks": [{"name": "Outside", "url": "https://example.org/", "group": "first"}, {"name": "Outside early", "url": "https://example.org/early/", "group": "first", "weight": 1}],
+        }})
+        # The top of the site: folders and pages with a weight, with none, with 0 and with one below 0.
+        put("second/_index.md", "Second", 20, foot("none"))
+        put("zebra/_index.md", "Zebra", params=foot("first"))
+        put("first/_index.md", "First", 10, foot("first"))
+        put("apple.md", "Apple", params=foot("first", 30))
+        put("mango.md", "Mango", 0, foot("late"))
+        put("early.md", "Early", -5, foot("also"))
+        put("moved.md", "Moved", 1, {"navigation": {"main": {"weight": 0}}})
+        put("last.md", "Last by weight", 99)
+        # In a panel: cards, columns and the names of a column.
+        put("first/c.md", "C card", 2)
+        put("first/b.md", "B card")
+        put("first/a.md", "A card")
+        put("first/d.md", "D card", 1)
+        put("first/y/_index.md", "Y column")
+        put("first/x/_index.md", "X column", 5)
+        put("first/y/p.md", "P")
+        put("first/y/q.md", "Q", 3)
+        put("first/y/o.md", "O")
+        put("first/x/only.md", "Only")
+        built = subprocess.run([HUGO, "--source", str(work), "--destination", str(work / "public"), "--panicOnWarning"], capture_output=True, text=True)
+        assert built.returncode == 0, built.stdout + built.stderr
+        home = page(work / "public" / "index.html")
+        items = home.one("nav", "site-nav").find("li", "nav-item")
+        tops = [[a for a in item.children if a.tag == "a"][0].text() for item in items]
+        # Below 0 first, then the weights, then what has none (or 0) by name; a weight of the menu's own counts.
+        assert tops == ["Early", "First", "Second", "Last by weight", "Apple", "Mango", "Moved", "Zebra"], "the order at the top is %s" % tops
+        panel = entry_of(home, "/first/").one("div", "mega-menu")
+        columns = [c.one("a", "mega-menu-category-link").one("span", "mega-menu-name").text() for c in panel.find("section", "mega-menu-column")]
+        assert columns == ["X column", "Y column"], "the order of the columns is %s" % columns
+        third = names(panel.find("section", "mega-menu-column")[1].find("a", "mega-menu-link"))
+        assert third == ["Q", "O", "P"], "the order in a column is %s" % third
+        cards = names(panel.find("a", "mega-menu-card"))
+        assert cards == ["D card", "C card", "A card", "B card"], "the order of the cards is %s" % cards
+        checks += 4
+        # The footer: the columns, and the links of a column. A link without a weight has the weight of its page.
+        footer = home.one("footer", "site-footer")
+        groups = [nav.one("h2").text() for nav in footer.one("div", "footer-grid").find("nav")]
+        assert groups == ["First", "Late", "Also none", "None"], "the order of the columns of the footer is %s" % groups
+        first = [a.text().replace("↗", "").strip() for a in footer.one("div", "footer-grid").find("nav")[0].find("a")]
+        assert first == ["Outside early", "First", "Apple", "Outside", "Zebra"], "the order of the links of a column of the footer is %s" % first
+        checks += 2
+        # The page of the folder lists what it holds in Hugo's own order: the menu agrees with it.
+        listed = [a.attrs.get("href") for a in page(work / "public" / "first" / "index.html").one("main").find("a") if (a.attrs.get("href") or "").startswith("/first/") and a.attrs.get("href").count("/") == 3]
+        listed = list(dict.fromkeys(listed))
+        menu_order = [a.attrs["href"] for a in panel.find("a") if a.attrs["href"].count("/") == 3]
+        assert sorted(listed) == sorted(menu_order) and len(listed) == 6, "the page of the folder lists %s" % listed
+        ranks = {href: place for place, href in enumerate(listed)}
+        for group in (["/first/x/", "/first/y/"], ["/first/d/", "/first/c/", "/first/a/", "/first/b/"]):
+            assert [ranks[h] for h in group] == sorted(ranks[h] for h in group), "the menu and the page of the folder order %s differently: %s" % (group, listed)
+        checks += 2
+    except BaseException:
+        print("kept for inspection:", work)
+        raise
+    shutil.rmtree(work)
+    return checks
 
 
 def entry_of(doc, url):
@@ -226,12 +328,27 @@ def check_site(languages):
             about = " (%s, %s)" % ("two languages" if many else "one language", lang)
             home = page(base / "index.html")
 
-            # The entries of the header: the folders at the top, in their order, and which of them open a panel.
+            # The entries of the header: the folders and the pages at the top, in their order, and which of them
+            # open a panel. The page taken out is not there; the page of Hugo's own menu follows the others, once.
             items = home.one("nav", "site-nav").find("li", "nav-item")
             tops = [[a for a in item.children if a.tag == "a"][0] for item in items]
-            assert hrefs(tops) == [prefix + "/%s/" % name for name in ("flat", "deep", "words", "silent", "still", "bare", "single")], "the entries of the header are %s%s" % (hrefs(tops), about)
-            assert [bool(item.find("div", "mega-menu")) for item in items] == [True, True, True, True, True, False, False], "the panels" + about
-            checks += 2
+            assert hrefs(tops) == [prefix + "/%s/" % name for name in ("flat", "deep", "words", "silent", "still", "bare", "tuned", "single", "agreed", "named", "both")], "the entries of the header are %s%s" % (hrefs(tops), about)
+            assert [bool(item.find("div", "mega-menu")) for item in items] == [True] * 5 + [False] * 6, "the panels" + about
+            assert [a.text() for a in tops[5:]] == [name + mark for name in ("Bare", "Tuned name", "Single", "Agreed", "Named", "Both")], "the names of the entries without a panel are %s%s" % ([a.text() for a in tops[5:]], about)
+            assert [item.classes() for item in items[5:]] == [["nav-item"]] * 4 + [["nav-item", "nav-item--link"]] * 2, "a page at the top is an entry like a folder; Hugo's own menu follows" + about
+            assert not any(item.find("summary") for item in items[5:]), "an entry without a panel has no arrow" + about
+            # The page that is taken out of the menu is still a page of the site.
+            assert (base / "gone" / "index.html").is_file() and not any("/gone/" in (a.attrs.get("href") or "") for a in home.one("nav", "site-nav").find("a")), "the page taken out is in the menu" + about
+            # A page further down is not moved to the top by its own setting: it is a card of its folder.
+            assert hrefs(entry_of(home, prefix + "/words/").find("a", "mega-menu-card")) == [prefix + "/words/a/"], "the page that asks for the menu left its folder" + about
+            checks += 7
+            # On a page at the top, its own entry is marked, and no other.
+            for name, marked in (("single", "single"), ("tuned", "tuned"), ("named", "named"), ("both", "both"), ("gone", None)):
+                opened = page(base / name / "index.html").one("nav", "site-nav").find("li", "nav-item")
+                current = [[a for a in item.children if a.tag == "a"][0] for item in opened]
+                current = [a.attrs["href"] for a in current if a.attrs.get("aria-current") == "page" or "is-current" in a.classes()]
+                assert current == ([prefix + "/%s/" % marked] if marked else []), "on /%s/ the header marks %s%s" % (name, current, about)
+                checks += 1
 
             # ---- Pages only: cards, and the link to the folder after them.
             flat = entry_of(home, prefix + "/flat/").one("div", "mega-menu")
@@ -348,8 +465,8 @@ def check_site(languages):
 
 def main():
     print(subprocess.check_output([HUGO, "version"], text=True).strip())
-    total = check_site(["ja"]) + check_site(["ja", "en"])
-    print("PASS menu: %d checks of cards, columns, counts and marks" % total)
+    total = check_site(["ja"]) + check_site(["ja", "en"]) + check_order()
+    print("PASS menu: %d checks of entries, their order, cards, columns, counts and marks" % total)
     print("menu: ok")
 
 

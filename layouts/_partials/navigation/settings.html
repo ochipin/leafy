@@ -1,7 +1,8 @@
-{{- /* Folders at the top of the site are in the main menu without a setting;
-  "navigation.main: false" takes one out. Any other page is added with
-  "navigation.main: true" (or a map of settings). Descendants follow their
-  root unless they are taken out themselves. */ -}}
+{{- /* What stands directly in the site, a folder or a page, is in the main
+  menu without a setting; "navigation.main: false" takes it out. What is
+  below a folder follows the folder, unless it is taken out itself. A map
+  ("navigation.main.name", "weight", ...) changes how an entry is shown;
+  "navigation.main: true" says what is the case anyway. */ -}}
 {{- $navigation := .Params.navigation | default dict -}}
 {{- $registered := isset $navigation "main" -}}
 {{- $enabled := true -}}
@@ -17,7 +18,7 @@
   {{- end -}}
 {{- end -}}
 {{- $root := $registered -}}
-{{- if and (not $registered) .IsSection .Parent -}}
+{{- if and (not $registered) (or .IsSection .IsPage) .Parent -}}
   {{- if .Parent.IsHome }}{{ $root = true }}{{ end -}}
 {{- end -}}
 {{- $expand := true -}}

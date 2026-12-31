@@ -2,7 +2,8 @@ document.documentElement.classList.add('js');
 
 const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.getElementById('site-navigation');
-const mobile = window.matchMedia('(max-width: 1050px)');
+// A narrow screen puts the menu behind the menu button (the same width as in main.css and navigation.css).
+const mobile = window.matchMedia('(max-width: 600px)');
 const hoverPointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 const dropdowns = [...document.querySelectorAll('.nav-dropdown')].map((details) => ({
   details,
@@ -149,6 +150,96 @@ document.addEventListener('keydown', (event) => {
     menuButton?.focus();
   }
 });
+
+// ---- The menu strip: when its entries do not fit, it scrolls sideways ----
+// The wheel moves it, and so do the two buttons at its ends, which are shown
+// where there is more to see. The keyboard needs neither: the browser brings
+// the entry that gets the focus into view. Without JavaScript the strip keeps
+// its own scroll bar.
+const strip = document.querySelector('.nav-strip');
+if (strip && navigation) {
+  const list = navigation.querySelector('ul');
+  const scrollButtons = [...strip.querySelectorAll('.nav-scroll')];
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // In a language written from right to left the strip starts at the right, and scrolls the other way.
+  const way = () => (getComputedStyle(navigation).direction === 'rtl' ? -1 : 1);
+  const room = () => Math.max(0, navigation.scrollWidth - navigation.clientWidth);
+  let frame = 0;
+  let moved = false;
+  const update = () => {
+    frame = 0;
+    const bar = !mobile.matches;
+    const at = Math.abs(navigation.scrollLeft);
+    const end = room();
+    scrollButtons.forEach((button) => {
+      const forward = button.dataset.navScroll === '1';
+      button.hidden = !bar || (forward ? at >= end - 1 : at <= 1);
+    });
+  };
+  const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
+  // The entry of the page that is open, or of the folder it is in, is in view from the start.
+  const current = list.querySelector(':scope > li > [aria-current="page"], :scope > li > .is-current');
+  const reveal = () => {
+    if (moved || mobile.matches || !current || !room()) return;
+    const item = current.closest('li').getBoundingClientRect();
+    const box = navigation.getBoundingClientRect();
+    if (item.left >= box.left + 46 && item.right <= box.right - 46) return;
+    navigation.scrollLeft += (item.left + item.width / 2) - (box.left + box.width / 2);
+  };
+  // The wheel over the strip moves it sideways. At an end of the strip, and
+  // over an open panel, the wheel does what it does everywhere else.
+  strip.addEventListener('wheel', (event) => {
+    if (mobile.matches || event.ctrlKey || event.target.closest('.mega-menu')) return;
+    if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return; // a sideways wheel moves the strip by itself
+    const step = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? navigation.clientWidth : 1;
+    const before = navigation.scrollLeft;
+    navigation.scrollLeft += event.deltaY * step * way();
+    if (navigation.scrollLeft === before) return;
+    moved = true;
+    event.preventDefault();
+  }, { passive: false });
+  scrollButtons.forEach((button) => {
+    // The focus stays where it was: these buttons are for the mouse and for touch.
+    button.addEventListener('mousedown', (event) => event.preventDefault());
+    button.addEventListener('click', () => {
+      moved = true;
+      const end = room();
+      let to = Math.abs(navigation.scrollLeft) + Math.max(160, navigation.clientWidth * 0.7) * Number(button.dataset.navScroll);
+      // A short rest is not worth another press: the strip goes all the way.
+      if (to < 72) to = 0;
+      if (to > end - 72) to = end;
+      navigation.scrollTo({ left: to * way(), behavior: calm.matches ? 'auto' : 'smooth' });
+    });
+  });
+  // The entry that gets the focus from the keyboard is in full view, clear of
+  // the two buttons. A browser may leave an entry that is half in view where it is.
+  navigation.addEventListener('focusin', (event) => {
+    if (pointerInteraction || mobile.matches || event.target.closest('.mega-menu')) return;
+    const box = navigation.getBoundingClientRect();
+    const entry = event.target.closest('.nav-item');
+    let item = (entry || event.target).getBoundingClientRect();
+    if (item.width > box.width - 92) item = event.target.getBoundingClientRect();
+    const past = item.right - (box.right - 46);
+    const short = item.left - (box.left + 46);
+    if (past > 0 === short < 0) return; // in view, or wider than the strip
+    moved = true;
+    navigation.scrollLeft += past > 0 ? Math.min(past, short) : Math.max(short, past);
+  });
+  navigation.addEventListener('scroll', queue, { passive: true });
+  navigation.addEventListener('pointerdown', () => { moved = true; });
+  mobile.addEventListener('change', queue);
+  window.addEventListener('resize', queue);
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(queue);
+    observer.observe(navigation);
+    observer.observe(list);
+  }
+  update();
+  reveal();
+  queue();
+  // The words get their final width when the fonts are there.
+  document.fonts?.ready.then(() => { update(); reveal(); queue(); });
+}
 
 // Native details keeps the language selector usable without JavaScript.
 const languageSwitcher = document.querySelector('.language-switcher');

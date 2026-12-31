@@ -2,6 +2,6 @@ name = "Leafy"
 license = "MIT"
 description = "A clean Hugo theme with a color-derived palette, content-tree navigation, built-in search, news, FAQ and landing layouts, and composable shortcodes. Works with the HuPongo editor."
 min_version = "0.173.0"
-version = "0.3"
+version = "0.4"
 tags = ["documentation", "blog", "responsive", "light", "multilingual"]
 features = ["color palette", "mega menu", "social images", "shortcodes", "table of contents", "code highlighting", "news", "faq", "landing page", "search", "mermaid", "math", "credits", "hupongo"]

@@ -5,7 +5,6 @@ layout: landing
 weight: 5
 params:
   navigation:
-    main: true
     footer:
       explore:
         weight: 5

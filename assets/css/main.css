@@ -95,8 +95,12 @@ svg { flex-shrink: 0; }
 
 /* Header and disclosure navigation */
 .site-header { position: sticky; top: 0; z-index: 30; background: #fff; border-block: 1px solid var(--line); }
-.header-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 22px; width: min(1440px, calc(100% - 64px)); }
-.brand { display: flex; align-items: center; gap: 15px; min-width: 0; color: var(--link); }
+/* Three columns: the site name, the menu and the tools. The name and the menu
+   take the room they need. Where there is not enough for both, they share what
+   there is in equal parts: neither pushes the other out. The tools keep their
+   width, at the end of the room that is left. */
+.header-inner { min-height: 72px; display: grid; grid-template-columns: minmax(0, max-content) minmax(0, max-content) minmax(max-content, 1fr); align-items: center; column-gap: 22px; width: min(1440px, calc(100% - 64px)); }
+.brand { grid-column: 1; display: flex; align-items: center; gap: 15px; min-width: 0; color: var(--link); }
 .brand:hover { text-decoration: none; }
 /* A wide logo and a square one get the same room: neither makes the header taller. */
 .brand-logo { width: auto; height: auto; max-width: 62px; max-height: 42px; flex-shrink: 0; }
@@ -104,9 +108,27 @@ svg { flex-shrink: 0; }
 .brand-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .brand-no-logo .brand-text { border-left: 0; padding-left: 0; }
 .brand-subtitle { width: 103px; flex-shrink: 0; font-size: 9px; line-height: 1.5; font-weight: 400; color: var(--muted); letter-spacing: 0; }
-.site-nav { flex-shrink: 0; }
+/* The menu follows the site name, in a strip at the start of the middle
+   column: the room that is left lies between the strip and the tools. When
+   the entries do not fit, the strip scrolls sideways, and the two buttons at
+   its ends show where there is more.
+   The strip is not positioned, masked or transformed: the panels of the menu
+   are placed against the header, and such a strip would cut them off. */
+.nav-strip { grid-column: 2; justify-self: start; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-width: 0; max-width: calc(100% - 20px); margin-inline-start: 20px; }
+.nav-strip > * { grid-area: 1 / 1; }
+/* The padding is the room for the frame of the entry that has the focus. */
+.site-nav { min-width: 0; padding: 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: 46px; scrollbar-width: thin; }
+.js .site-nav { scrollbar-width: none; }
+.js .site-nav::-webkit-scrollbar { display: none; }
 .site-nav ul { list-style: none; margin: 0; padding: 0; }
-.site-nav>ul { display: flex; gap: 21px; align-items: center; }
+.site-nav>ul { display: flex; gap: 21px; align-items: center; width: max-content; }
+.nav-scroll { z-index: 1; justify-self: start; display: grid; place-items: center; width: 40px; height: 48px; padding: 0; border: 0; color: var(--ink); background: linear-gradient(to right, #fff 62%, rgb(255 255 255 / 0)); cursor: pointer; }
+.nav-scroll--next { justify-self: end; background: linear-gradient(to left, #fff 62%, rgb(255 255 255 / 0)); }
+.nav-scroll--prev svg { margin-inline-end: 12px; }
+.nav-scroll--next svg { margin-inline-start: 12px; }
+.nav-scroll:hover { color: var(--link); }
+.nav-scroll[hidden] { display: none; }
+[dir="rtl"] .nav-scroll { transform: scaleX(-1); }
 .site-nav>ul>li>a, .nav-dropdown>summary { color: var(--ink); display: flex; gap: 5px; align-items: center; min-height: 48px; padding-block: 12px; font-size: 12px; font-weight: 500; white-space: nowrap; }
 .site-nav [aria-current], .site-nav .is-current { color: var(--link); }
 .nav-dropdown { position: static; }
@@ -115,7 +137,7 @@ svg { flex-shrink: 0; }
 .nav-dropdown[open]>summary svg { transform: rotate(180deg); }
 .nav-dropdown>summary:hover { color: var(--link); }
 .external-mark { margin-left: 5px; }
-.header-actions { display: flex; align-items: center; gap: 17px; flex-shrink: 0; }
+.header-actions { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 17px; }
 .language-link { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; background: var(--primary-bg); color: var(--primary-ink); border-radius: 30px; font-size: 11px; line-height: 1.5; }
 .language-link:hover { background: var(--primary-hover); text-decoration: none; }
 .language-switcher { position: relative; }
@@ -179,25 +201,18 @@ svg { flex-shrink: 0; }
 
 @media (max-width: 1300px) {
   .brand-subtitle { display: none; }
-  .header-inner { gap: 18px; }
+  .header-inner { column-gap: 18px; }
+  .nav-strip { max-width: calc(100% - 10px); margin-inline-start: 10px; }
   .site-nav>ul { gap: 16px; }
 }
 @media (max-width: 1050px) {
-  .header-inner { min-height: 66px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; width: calc(100% - 48px); }
-  .header-actions { margin-left: auto; gap: 12px; }
-  .js .menu-toggle { display: flex; flex-direction: column; align-items: center; gap: 0; }
-  .menu-toggle-label { font-size: 9px; line-height: 1.4; }
-  .site-nav { order: 3; grid-column: 1 / -1; width: 100%; padding-block: 10px 20px; }
-  .site-nav>ul { flex-direction: column; align-items: stretch; gap: 0; }
-  .site-nav>ul>li>a, .nav-dropdown>summary { font-size: 14px; padding: 13px 16px; min-height: 48px; }
-  .js body:not([data-menu-open]) .site-nav { display: none; }
-  .js body[data-menu-open] .site-nav { position: absolute; left: -24px; top: 100%; width: calc(100% + 48px); max-height: calc(100dvh - 67px); overflow-y: auto; background: #fff; padding: 12px 24px 24px; border-bottom: 1px solid var(--line); box-shadow: 0 15px 24px rgb(0 0 0 / 8%); }
+  .header-inner { min-height: 66px; column-gap: 14px; width: calc(100% - 48px); }
+  .header-actions { gap: 12px; }
+  .nav-strip { max-width: calc(100% - 4px); margin-inline-start: 4px; }
   .article-layout.has-toc { grid-template-columns: minmax(0, 1fr) 200px; gap: 35px; }
 }
 @media (max-width: 760px) {
   .container { width: calc(100% - 40px); }
-  /* The header is a container too: its menu reaches both edges of the screen. */
-  .js body[data-menu-open] .site-nav { left: -20px; width: calc(100% + 40px); }
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px; padding-block: 32px 25px; }
   .footer-grid[data-columns="3"] { grid-template-columns: 1fr 1fr; }
   .footer-grid h2 { font-size: 12px; }
@@ -213,13 +228,26 @@ svg { flex-shrink: 0; }
   .article-layout.has-toc { display: flex; flex-direction: column; gap: 28px; }
 }
 @media (max-width: 600px) {
+  /* A narrow screen: the menu is behind the menu button, and opens below the header.
+     The header is a container: its open menu reaches both edges of the screen. */
+  .header-inner { position: relative; grid-template-columns: minmax(0, 1fr) auto; }
+  .brand, .header-actions { grid-column: auto; }
+  .header-actions { gap: 8px; }
+  .js .menu-toggle { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .menu-toggle-label { font-size: 9px; line-height: 1.4; }
+  .nav-strip { display: contents; }
+  .nav-scroll { display: none; }
+  .site-nav { order: 3; grid-column: 1 / -1; width: 100%; padding: 10px 0 20px; overflow: visible; }
+  .site-nav>ul { flex-direction: column; align-items: stretch; gap: 0; width: auto; }
+  .site-nav>ul>li>a, .nav-dropdown>summary { font-size: 14px; padding: 13px 16px; min-height: 48px; }
+  .js body:not([data-menu-open]) .site-nav { display: none; }
+  .js body[data-menu-open] .site-nav { position: absolute; left: -20px; top: 100%; width: calc(100% + 40px); max-height: calc(100dvh - 67px); overflow-y: auto; background: #fff; padding: 12px 24px 24px; border-bottom: 1px solid var(--line); box-shadow: 0 15px 24px rgb(0 0 0 / 8%); }
   /* The globe alone names the language menu; its label is read to assistive technology. */
   .language-link { width: 36px; height: 36px; justify-content: center; padding: 0; }
   .language-link > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .header-actions { gap: 8px; }
 }
 @media (max-width: 380px) {
-  .header-inner { width: calc(100% - 32px); gap: 10px; }
+  .header-inner { width: calc(100% - 32px); column-gap: 10px; }
   .js body[data-menu-open] .site-nav { left: -16px; width: calc(100% + 32px); }
   .brand { gap: 10px; }
   .brand-logo { max-width: 51px; max-height: 36px; }

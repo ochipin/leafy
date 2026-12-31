@@ -4,7 +4,6 @@ description: 好奇心を持つ人に向けた、架空の自主制作メディ�
 weight: 40
 params:
   navigation:
-    main: true
     footer:
       publication:
         weight: 20

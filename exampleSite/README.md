@@ -111,9 +111,9 @@ To add another language, add an entry under `languages` and matching translated 
 | `content/journal/` | Ordinary articles in a folder that the menu shows as a single link (`expand: false`) |
 | `content/news/` | A folder with `layout: news`: articles newest first; its folders are categories |
 | `content/faq/` | A folder with `layout: faq`: each page is one question; its folders are kinds of questions |
-| `content/about` | A page added to the menu and the footer from its own front matter |
+| `content/about` | A page at the top of the site: in the menu without a setting, and added to the footer from its own front matter |
 
-Folders at the top of `content/` appear in the header menu without any setting. `params.navigation.main` adds a single page (`start`, `about`), changes a label, or keeps a folder closed. Footer placement belongs to each page's `params.navigation.footer`. `hugo.yaml` shows, commented out, how to add external links with `menus.main` and a version menu with `params.versions`.
+Folders and pages at the top of `content/` (`guides`, `start`, `about`) appear in the header menu without any setting. `params.navigation.main` takes one out (`false`), changes a label, or keeps a folder closed. Footer placement belongs to each page's `params.navigation.footer`. `hugo.yaml` shows, commented out, how to add external links with `menus.main` and a version menu with `params.versions`.
 
 ## Search
 

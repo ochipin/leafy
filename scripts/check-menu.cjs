@@ -20,6 +20,8 @@
 //   - a link changes under the mouse, the page that is open is painted, and
 //     the way to a page too deep to be listed is shown;
 //   - the words can be read on what is painted behind them (4.5:1 or more);
+//   - in a window of medium width, where the menu bar is still shown (wider
+//     than 600px), the name of the folder stands above what the folder holds;
 //   - on a narrow screen everything stands in one column, inside the screen,
 //     and a link is high enough for a finger.
 const fs = require('node:fs');
@@ -323,6 +325,36 @@ const near = (a, b, about, tolerance = 1) => assert(Math.abs(a - b) <= tolerance
     assert.equal(seen.overflow, 0, 'Nothing is wider than a narrower window');
     assert(seen.columns.every(column => column.box.right <= seen.body.right + 1 && column.box.width >= 200), 'The columns keep their width in a narrower window ' + JSON.stringify(seen.columns.map(column => column.box)));
     checks += 2;
+
+    // ---- A window of medium width: the menu bar is still shown, and a panel is as
+    // wide as the window. The name of the folder stands above what the folder holds.
+    for (const width of [900, 760, 601]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const index of [0, 1]) {
+        seen = await open(index);
+        const about = ' ' + JSON.stringify({ width, index, heading: seen.heading.box, body: seen.body, inner: seen.inner });
+        assert.equal(seen.overflow, 0, 'Nothing is wider than a window of medium width' + about);
+        assert.equal(seen.scrolls, 0, 'The panel does not scroll sideways' + about);
+        near(seen.panel.top, seen.header.bottom, 'The panel hangs below the header', 2);
+        assert(seen.panel.left === 0 && seen.panel.width === seen.width, 'The panel is as wide as the window' + about);
+        assert(seen.heading.box.bottom <= seen.body.top + 1, 'The name of the folder stands above what it holds' + about);
+        assert(seen.body.left <= seen.inner.left + 1 && seen.body.right >= seen.inner.right - 1, 'What the folder holds has the whole width' + about);
+        const first = index ? seen.columns[0].title : seen.cards[0];
+        near(seen.heading.title.left, first.icon.left, 'The name of the folder starts where the icons below it start');
+        assert(seen.heading.contrast >= 4.5, 'The heading can be read');
+        for (const item of [...seen.columns.flatMap(column => [column.title, ...column.links]), ...seen.cards]) {
+          assert(item.box.left >= seen.body.left - 1 && item.box.right <= seen.body.right + 1 && item.words.right <= seen.width, 'A link stays inside the panel ' + JSON.stringify(item));
+          checks++;
+        }
+        checks += 8;
+      }
+      near(seen.cards[0].box.top, seen.cards[1].box.top, 'The cards still stand side by side');
+      assert(seen.cards[0].box.right < seen.cards[1].box.left, 'The cards still stand side by side');
+      checks += 2;
+    }
+    seen = await open(1);
+    assert.equal(await clickTo(seen.columns[0].links[1].point), '/deep/one/more/', 'A click in the panel of a window of medium width opens the page');
+    checks++;
 
     // ---- A narrow screen: one column.
     await page.setViewportSize({ width: 390, height: 800 });

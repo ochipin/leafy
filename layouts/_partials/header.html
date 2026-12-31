@@ -1,6 +1,12 @@
 {{- /* The header: the site name, the main menu (folders at the top of the
   site with their mega menus, then the links of menus.main) and the tools
-  (search, version, language, Login / Logout). */ -}}
+  (search, version, language, Login / Logout).
+
+  The menu stands in a strip after the site name. When its entries do not fit
+  between the name and the tools, the strip scrolls sideways: by the wheel, by
+  touch, by the keyboard, and by the two buttons at its ends, which
+  assets/js/main.js shows where there is more to see. Only a narrow screen
+  (600px or less) puts the menu behind the menu button. */ -}}
 {{ $links := partialCached "page-links.html" . .RelPermalink site.BaseURL }}
 {{ $navigation := partialCached "navigation/model.html" (dict "Language" $links.Language) $links.Language site.BaseURL }}
 {{ $currentNavigation := partial "navigation/current.html" (dict "Page" . "Model" $navigation) }}
@@ -20,6 +26,7 @@
       <span class="brand-text"><span class="brand-name" title="{{ $brand }}">{{ $brand }}</span>{{ with site.Params.brandSubtitle }}<span class="brand-subtitle">{{ . }}</span>{{ end }}</span>
     </a>
     {{ if $hasNavigation }}
+    <div class="nav-strip">
     <nav class="site-nav" id="site-navigation" aria-label="{{ $navigationLabel }}">
       <ul>
         {{ range $roots }}
@@ -60,6 +67,10 @@
       </div>
       {{ end }}{{ end }}
     </nav>
+    {{- /* For the mouse and for touch only: the keyboard moves the strip by itself, with the focus. */}}
+    <button class="nav-scroll nav-scroll--prev" type="button" data-nav-scroll="-1" tabindex="-1" aria-hidden="true" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+    <button class="nav-scroll nav-scroll--next" type="button" data-nav-scroll="1" tabindex="-1" aria-hidden="true" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
     {{ end }}
     <div class="header-actions">
       {{ partial "search-button.html" . }}
